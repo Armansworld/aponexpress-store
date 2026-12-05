@@ -517,6 +517,32 @@
       margin-bottom: 14px;
     }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-box .value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -734,6 +760,7 @@
           <button type="button" class="tab-btn active" onclick="switchAdminTab('tabProducts', this)">পণ্য ম্যানেজ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddProduct', this)">+ নতুন পণ্য যোগ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabOrders', this)">অর্ডার (<span id="orderCountBadge">0</span>)</button>
+          <button type="button" class="tab-btn" onclick="switchAdminTab('tabVisitors', this)">ভিজিটর হিসাব (<span id="visitorCountBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">সেটিংস</button>
         </div>
 
@@ -808,6 +835,53 @@
           </div>
         </div>
 
+        <div id="tabVisitors" class="admin-section">
+          <div class="admin-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h4>ওয়েবসাইট ভিজিটর ও ডিভাইস লগ</h4>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearVisitorLogs()">লগ মুছে ফেলুন</button>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="label">সর্বমোট ভিজিট</div>
+                <div class="value" id="statTotalVisits">০</div>
+              </div>
+              <div class="stat-box">
+                <div class="label">আজকের ভিজিট</div>
+                <div class="value" id="statTodayVisits">০</div>
+              </div>
+              <div class="stat-box">
+                <div class="label">মোবাইল থেকে ভিজিট</div>
+                <div class="value" id="statMobileVisits">০</div>
+              </div>
+              <div class="stat-box">
+                <div class="label">কম্পিউটার থেকে ভিজিট</div>
+                <div class="value" id="statDesktopVisits">০</div>
+              </div>
+            </div>
+
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+              নোট: এই ব্রাউজারে ওপেন হওয়া ভিজিটগুলোর সময় ও ডিভাইসের তথ্য নিচে দেখানো হচ্ছে। আলাদা ডিভাইস বা আলাদা মানুষের বিস্তারিত অ্যানালিটিক্স দেখতে চাইলে Google Analytics যুক্ত করতে পারেন।
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>সময়</th>
+                    <th>ডিভাইস</th>
+                    <th>স্ক্রিন সাইজ</th>
+                    <th>যেখান থেকে এসেছে</th>
+                  </tr>
+                </thead>
+                <tbody id="visitorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div id="tabSettings" class="admin-section">
           <div class="admin-card">
             <h4 style="margin-bottom:12px;">ডেলিভারি চার্জ ও পাসওয়ার্ড</h4>
@@ -837,9 +911,10 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v6',
-      orders: 'aponexpress_orders_v6',
-      settings: 'aponexpress_settings_v6',
+      products: 'aponexpress_products_v7',
+      orders: 'aponexpress_orders_v7',
+      settings: 'aponexpress_settings_v7',
+      visitors: 'aponexpress_visitors_v7',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -897,6 +972,79 @@
     let products = loadData(STORAGE_KEYS.products, DEFAULT_PRODUCTS);
     let orders = loadData(STORAGE_KEYS.orders, []);
     let settings = loadData(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    let visitors = loadData(STORAGE_KEYS.visitors, []);
+
+    function getTodayDateKey() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10);
+    }
+
+    function detectDeviceType() {
+      const ua = navigator.userAgent || '';
+      if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) {
+        return 'মোবাইল';
+      }
+      return 'কম্পিউটার';
+    }
+
+    function recordPageVisit() {
+      if (sessionStorage.getItem('aponexpress_visit_recorded') === '1') return;
+      sessionStorage.setItem('aponexpress_visit_recorded', '1');
+
+      const now = new Date();
+      const entry = {
+        dateKey: getTodayDateKey(),
+        timeText: now.toLocaleString('bn-BD'),
+        device: detectDeviceType(),
+        screen: `${window.innerWidth}×${window.innerHeight}`,
+        referrer: document.referrer ? document.referrer : 'সরাসরি / লিংক থেকে'
+      };
+
+      visitors.unshift(entry);
+      if (visitors.length > 200) visitors = visitors.slice(0, 200);
+      saveData(STORAGE_KEYS.visitors, visitors);
+    }
+
+    function renderVisitorStats() {
+      const total = visitors.length;
+      const todayKey = getTodayDateKey();
+      const todayCount = visitors.filter(v => v.dateKey === todayKey).length;
+      const mobileCount = visitors.filter(v => v.device === 'মোবাইল').length;
+      const desktopCount = visitors.filter(v => v.device === 'কম্পিউটার').length;
+
+      document.getElementById('visitorCountBadge').textContent = total;
+      document.getElementById('statTotalVisits').textContent = total.toLocaleString('bn-BD');
+      document.getElementById('statTodayVisits').textContent = todayCount.toLocaleString('bn-BD');
+      document.getElementById('statMobileVisits').textContent = mobileCount.toLocaleString('bn-BD');
+      document.getElementById('statDesktopVisits').textContent = desktopCount.toLocaleString('bn-BD');
+
+      const tbody = document.getElementById('visitorsTableBody');
+      tbody.innerHTML = '';
+
+      if (!visitors.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো ভিজিট লগ নেই।</td></tr>';
+        return;
+      }
+
+      visitors.slice(0, 50).forEach((v, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${(idx + 1).toLocaleString('bn-BD')}</td>
+          <td>${v.timeText}</td>
+          <td>${v.device}</td>
+          <td>${v.screen}</td>
+          <td>${v.referrer}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.clearVisitorLogs = function() {
+      if (!confirm('সব ভিজিটর লগ মুছে ফেলবেন?')) return;
+      visitors = [];
+      saveData(STORAGE_KEYS.visitors, visitors);
+      renderVisitorStats();
+    };
 
     const activeVariantIndex = {};
     products.forEach(p => { activeVariantIndex[p.id] = 0; });
@@ -1118,6 +1266,7 @@
       document.getElementById('setDeliveryOutside').value = settings.deliveryOutside;
       renderAdminProducts();
       renderAdminOrders();
+      renderVisitorStats();
     }
 
     window.switchAdminTab = function(tabId, btnEl) {
@@ -1125,6 +1274,7 @@
       document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
       btnEl.classList.add('active');
       document.getElementById(tabId).classList.add('active');
+      if (tabId === 'tabVisitors') renderVisitorStats();
     };
 
     function renderAdminProducts() {
@@ -1298,6 +1448,7 @@
       updateOrderSummary();
     };
 
+    recordPageVisit();
     renderHero();
     renderProducts();
     updateOrderSummary();
