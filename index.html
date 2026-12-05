@@ -230,6 +230,11 @@
     }
 
     .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
       margin-bottom: 20px;
     }
 
@@ -240,6 +245,29 @@
 
     .section-head p {
       color: var(--muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     .products-grid {
@@ -351,6 +379,13 @@
       font-size: 1.3rem;
       font-weight: 800;
       color: var(--primary-dark);
+    }
+
+    .price-old {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-left: 6px;
     }
 
     .order-box {
@@ -474,6 +509,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
@@ -626,8 +663,15 @@
   <section id="products" class="section">
     <div class="container">
       <div class="section-head">
-        <h2>আমাদের পণ্যসমূহ</h2>
-        <p>কালার সিলেক্ট করে সরাসরি ক্যাশ অন ডেলিভারিতে অর্ডার করুন</p>
+        <div>
+          <h2>আমাদের পণ্যসমূহ</h2>
+          <p>কালার সিলেক্ট করে সরাসরি ক্যাশ অন ডেলিভারিতে অর্ডার করুন</p>
+        </div>
+        <div class="filter-bar" id="productFilterBar">
+          <button type="button" class="filter-btn active" onclick="setProductFilter('all', this)">সব পণ্য</button>
+          <button type="button" class="filter-btn" onclick="setProductFilter('bestseller', this)">বেস্টসেলার</button>
+          <button type="button" class="filter-btn" onclick="setProductFilter('new', this)">নতুন পণ্য</button>
+        </div>
       </div>
       <div id="productsGrid" class="products-grid"></div>
     </div>
@@ -636,8 +680,10 @@
   <section id="order-section" class="section">
     <div class="container">
       <div class="section-head">
-        <h2>অর্ডার ফর্ম</h2>
-        <p>কোনো অগ্রিম টাকা ছাড়া পণ্য হাতে পেয়ে পেমেন্ট করুন</p>
+        <div>
+          <h2>অর্ডার ফর্ম</h2>
+          <p>কোনো অগ্রিম টাকা ছাড়া পণ্য হাতে পেয়ে পেমেন্ট করুন</p>
+        </div>
       </div>
 
       <div class="order-box">
@@ -739,15 +785,18 @@
       <div class="modal-head">
         <div>
           <h3>Owner Admin Panel — AponExpress.com</h3>
-          <small style="color:var(--muted);">শুধুমাত্র ওনারের নিয়ন্ত্রণের জন্য</small>
+          <small style="color:var(--muted);" id="adminStatusLabel">অ্যাডমিন প্যানেল</small>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminModal()">বন্ধ করুন ✕</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="adminLogoutBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="logoutAdmin()">লগআউট</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminModal()">বন্ধ করুন ✕</button>
+        </div>
       </div>
 
       <div id="adminLoginBox" style="max-width: 360px; margin: 16px auto;">
         <form id="adminLoginForm" style="display:flex; flex-direction:column; gap:12px;">
           <div class="form-group">
-            <label for="adminPassInput">ওনার পাসওয়ার্ড দিন</label>
+            <label for="adminPassInput">ওনার লগইন পাসওয়ার্ড দিন</label>
             <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন" required />
           </div>
           <button type="submit" class="btn btn-primary">লগইন করুন</button>
@@ -756,6 +805,25 @@
       </div>
 
       <div id="adminDashboard" style="display:none;">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="label">মোট অর্ডার</div>
+            <div class="value" id="dashTotalOrders">০</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">মোট বিক্রির হিসাব</div>
+            <div class="value" id="dashTotalSales">৳০</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">মোট পণ্য</div>
+            <div class="value" id="dashTotalProducts">০</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">মোট ভিজিট</div>
+            <div class="value" id="dashTotalVisits">০</div>
+          </div>
+        </div>
+
         <div class="admin-tabs">
           <button type="button" class="tab-btn active" onclick="switchAdminTab('tabProducts', this)">পণ্য ম্যানেজ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddProduct', this)">+ নতুন পণ্য যোগ</button>
@@ -783,6 +851,13 @@
               <div class="form-group">
                 <label>পূর্বের দাম</label>
                 <input type="number" id="newProdOldPrice" min="0" />
+              </div>
+              <div class="form-group">
+                <label>ক্যাটাগরি</label>
+                <select id="newProdCategory">
+                  <option value="new" selected>নতুন পণ্য</option>
+                  <option value="bestseller">বেস্টসেলার</option>
+                </select>
               </div>
               <div class="form-group">
                 <label>ব্যাজ</label>
@@ -861,10 +936,6 @@
               </div>
             </div>
 
-            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-              নোট: এই ব্রাউজারে ওপেন হওয়া ভিজিটগুলোর সময় ও ডিভাইসের তথ্য নিচে দেখানো হচ্ছে। আলাদা ডিভাইস বা আলাদা মানুষের বিস্তারিত অ্যানালিটিক্স দেখতে চাইলে Google Analytics যুক্ত করতে পারেন।
-            </p>
-
             <div class="table-wrap">
               <table>
                 <thead>
@@ -911,10 +982,10 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v7',
-      orders: 'aponexpress_orders_v7',
-      settings: 'aponexpress_settings_v7',
-      visitors: 'aponexpress_visitors_v7',
+      products: 'aponexpress_products_v8',
+      orders: 'aponexpress_orders_v8',
+      settings: 'aponexpress_settings_v8',
+      visitors: 'aponexpress_visitors_v8',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -928,6 +999,7 @@
         name: 'ওয়াইফাই ওয়াল স্ট্যান্ড (WiFi Wall Stand)',
         price: 499,
         oldPrice: 750,
+        category: 'bestseller',
         badge: 'বেস্টসেলার • ৪৯৯ টাকা',
         description: 'রাউটার নিরাপদে দেয়ালে রাখার শক্তপোক্ত ও স্টাইলিশ স্ট্যান্ড। তার গোছানো রাখে।',
         variants: [
@@ -940,6 +1012,7 @@
         name: 'ওয়াইফাই ক্যামেরা (WiFi Camera)',
         price: 2290,
         oldPrice: 2750,
+        category: 'new',
         badge: 'নতুন পণ্য',
         description: 'ঘর বা দোকান নিরাপদ রাখতে স্মার্ট ওয়াইফাই ক্যামেরা। মোবাইল থেকেই সহজে দেখা যায়।',
         variants: [
@@ -973,28 +1046,24 @@
     let orders = loadData(STORAGE_KEYS.orders, []);
     let settings = loadData(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
     let visitors = loadData(STORAGE_KEYS.visitors, []);
+    let currentFilter = 'all';
 
     function getTodayDateKey() {
-      const now = new Date();
-      return now.toISOString().slice(0, 10);
+      return new Date().toISOString().slice(0, 10);
     }
 
     function detectDeviceType() {
       const ua = navigator.userAgent || '';
-      if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) {
-        return 'মোবাইল';
-      }
-      return 'কম্পিউটার';
+      return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? 'মোবাইল' : 'কম্পিউটার';
     }
 
     function recordPageVisit() {
       if (sessionStorage.getItem('aponexpress_visit_recorded') === '1') return;
       sessionStorage.setItem('aponexpress_visit_recorded', '1');
 
-      const now = new Date();
       const entry = {
         dateKey: getTodayDateKey(),
-        timeText: now.toLocaleString('bn-BD'),
+        timeText: new Date().toLocaleString('bn-BD'),
         device: detectDeviceType(),
         screen: `${window.innerWidth}×${window.innerHeight}`,
         referrer: document.referrer ? document.referrer : 'সরাসরি / লিংক থেকে'
@@ -1013,6 +1082,7 @@
       const desktopCount = visitors.filter(v => v.device === 'কম্পিউটার').length;
 
       document.getElementById('visitorCountBadge').textContent = total;
+      document.getElementById('dashTotalVisits').textContent = total.toLocaleString('bn-BD');
       document.getElementById('statTotalVisits').textContent = total.toLocaleString('bn-BD');
       document.getElementById('statTodayVisits').textContent = todayCount.toLocaleString('bn-BD');
       document.getElementById('statMobileVisits').textContent = mobileCount.toLocaleString('bn-BD');
@@ -1037,6 +1107,14 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function updateDashboardOverview() {
+      const validOrders = orders.filter(o => o.status !== 'বাতিল');
+      const salesSum = validOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      document.getElementById('dashTotalOrders').textContent = orders.length.toLocaleString('bn-BD');
+      document.getElementById('dashTotalSales').textContent = formatTk(salesSum);
+      document.getElementById('dashTotalProducts').textContent = products.length.toLocaleString('bn-BD');
     }
 
     window.clearVisitorLogs = function() {
@@ -1080,11 +1158,29 @@
       document.getElementById('heroPreviewLabel').textContent = 'ভেরিয়েন্ট: ' + v.label;
     }
 
+    window.setProductFilter = function(filterKey, btnEl) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderProducts();
+    };
+
     function renderProducts() {
       const grid = document.getElementById('productsGrid');
       grid.innerHTML = '';
 
-      products.forEach(prod => {
+      const filtered = products.filter(prod => {
+        if (currentFilter === 'all') return true;
+        return (prod.category || 'new') === currentFilter;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="color:var(--muted);">এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি।</p>';
+        populateOrderProductSelect();
+        return;
+      }
+
+      filtered.forEach(prod => {
         const vIdx = activeVariantIndex[prod.id] || 0;
         const currentVar = prod.variants[vIdx] || prod.variants[0] || { label: 'ডিফল্ট', image: FALLBACK_IMG };
 
@@ -1109,7 +1205,10 @@
               <div class="color-row">${chipsHtml}</div>
             </div>
             <div class="price-action">
-              <div class="price-now">${formatTk(prod.price)}</div>
+              <div>
+                <span class="price-now">${formatTk(prod.price)}</span>
+                ${prod.oldPrice ? `<span class="price-old">${formatTk(prod.oldPrice)}</span>` : ''}
+              </div>
               <button type="button" class="btn btn-accent btn-sm" onclick="selectProductForOrder('${prod.id}', '${currentVar.label}')">
                 অর্ডার করুন
               </button>
@@ -1231,6 +1330,7 @@
       this.reset();
       populateOrderProductSelect(prodId, color);
       renderAdminOrders();
+      updateDashboardOverview();
     });
 
     window.openAdminModal = function() {
@@ -1238,8 +1338,7 @@
       if (sessionStorage.getItem(STORAGE_KEYS.adminAuth) === 'true') {
         showAdminDashboard();
       } else {
-        document.getElementById('adminLoginBox').style.display = 'block';
-        document.getElementById('adminDashboard').style.display = 'none';
+        showAdminLogin();
       }
     };
 
@@ -1247,6 +1346,20 @@
       document.getElementById('adminModal').classList.remove('open');
       document.getElementById('adminLoginError').style.display = 'none';
     };
+
+    window.logoutAdmin = function() {
+      sessionStorage.removeItem(STORAGE_KEYS.adminAuth);
+      showAdminLogin();
+    };
+
+    function showAdminLogin() {
+      document.getElementById('adminLoginBox').style.display = 'block';
+      document.getElementById('adminDashboard').style.display = 'none';
+      document.getElementById('adminLogoutBtn').style.display = 'none';
+      document.getElementById('adminStatusLabel').textContent = 'লগইন প্রয়োজন';
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminLoginError').style.display = 'none';
+    }
 
     document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -1262,11 +1375,14 @@
     function showAdminDashboard() {
       document.getElementById('adminLoginBox').style.display = 'none';
       document.getElementById('adminDashboard').style.display = 'block';
+      document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
+      document.getElementById('adminStatusLabel').textContent = 'ওনার হিসেবে লগইন করা আছে';
       document.getElementById('setDeliveryInside').value = settings.deliveryInside;
       document.getElementById('setDeliveryOutside').value = settings.deliveryOutside;
       renderAdminProducts();
       renderAdminOrders();
       renderVisitorStats();
+      updateDashboardOverview();
     }
 
     window.switchAdminTab = function(tabId, btnEl) {
@@ -1275,6 +1391,8 @@
       btnEl.classList.add('active');
       document.getElementById(tabId).classList.add('active');
       if (tabId === 'tabVisitors') renderVisitorStats();
+      if (tabId === 'tabOrders') renderAdminOrders();
+      updateDashboardOverview();
     };
 
     function renderAdminProducts() {
@@ -1328,6 +1446,7 @@
       renderHero();
       renderProducts();
       renderAdminProducts();
+      updateDashboardOverview();
       alert('সেভ হয়েছে!');
     };
 
@@ -1338,6 +1457,7 @@
       renderHero();
       renderProducts();
       renderAdminProducts();
+      updateDashboardOverview();
     };
 
     document.getElementById('addProductForm').addEventListener('submit', function(e) {
@@ -1345,6 +1465,7 @@
       const name = document.getElementById('newProdName').value.trim();
       const price = Number(document.getElementById('newProdPrice').value);
       const oldPrice = Number(document.getElementById('newProdOldPrice').value || 0);
+      const category = document.getElementById('newProdCategory').value;
       const badge = document.getElementById('newProdBadge').value.trim() || 'নতুন পণ্য';
       const c1Name = document.getElementById('newProdColor1Name').value.trim() || 'স্ট্যান্ডার্ড';
       const c1Img = document.getElementById('newProdColor1Img').value.trim();
@@ -1362,6 +1483,7 @@
         name,
         price,
         oldPrice,
+        category,
         badge,
         description: desc,
         variants
@@ -1373,6 +1495,7 @@
       this.reset();
       renderProducts();
       renderAdminProducts();
+      updateDashboardOverview();
       alert('নতুন পণ্য যোগ হয়েছে!');
     });
 
@@ -1412,6 +1535,7 @@
     window.updateOrderStatus = function(idx, status) {
       orders[idx].status = status;
       saveData(STORAGE_KEYS.orders, orders);
+      updateDashboardOverview();
     };
 
     window.deleteOrder = function(idx) {
@@ -1419,6 +1543,7 @@
       orders.splice(idx, 1);
       saveData(STORAGE_KEYS.orders, orders);
       renderAdminOrders();
+      updateDashboardOverview();
     };
 
     document.getElementById('settingsForm').addEventListener('submit', function(e) {
@@ -1446,12 +1571,14 @@
       renderAdminProducts();
       renderAdminOrders();
       updateOrderSummary();
+      updateDashboardOverview();
     };
 
     recordPageVisit();
     renderHero();
     renderProducts();
     updateOrderSummary();
+    updateDashboardOverview();
   </script>
 </body>
 </html>
