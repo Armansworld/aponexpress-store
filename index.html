@@ -59,7 +59,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -98,6 +98,12 @@
       gap: 20px;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .btn {
@@ -142,6 +148,15 @@
     .btn-danger {
       background: #fee2e2;
       color: var(--danger);
+    }
+
+    .cart-count-pill {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
     .hero {
@@ -370,22 +385,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
     .price-now {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--primary-dark);
     }
 
     .price-old {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       text-decoration: line-through;
-      margin-left: 6px;
+      margin-left: 4px;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .order-box {
@@ -440,6 +461,42 @@
       gap: 14px;
     }
 
+    .cart-items-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .cart-item-row {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .summary-line {
       display: flex;
       justify-content: space-between;
@@ -463,6 +520,21 @@
       background: #dcfce7;
       color: var(--success);
       font-weight: 700;
+      display: none;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      z-index: 150;
+      box-shadow: var(--shadow);
       display: none;
     }
 
@@ -630,9 +702,14 @@
       </a>
       <nav class="nav-links">
         <a href="#products">পণ্যসমূহ</a>
-        <a href="#order-section">অর্ডার করুন</a>
+        <a href="#order-section">কার্ট ও অর্ডার</a>
       </nav>
-      <a href="#order-section" class="btn btn-accent btn-sm">অর্ডার করুন</a>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="goToCartOrder()">
+          🛒 কার্ট <span id="headerCartCount" class="cart-count-pill">0</span>
+        </button>
+        <a href="#order-section" class="btn btn-accent btn-sm">অর্ডার করুন</a>
+      </div>
     </div>
   </header>
 
@@ -640,7 +717,7 @@
     <div class="container">
       <div class="hero-card">
         <div>
-          <span class="promo-tag">🔥 স্পেশাল অফার • ক্যাশ অন ডেলিভারি</span>
+          <span class="promo-tag">🔥 স্পেশাল অফার • কার্টে যোগ করে একসাথে অর্ডার করুন</span>
           <h1 id="heroTitle">স্মার্ট ওয়াইফাই ওয়াল স্ট্যান্ড — মাত্র ৳৪৯৯</h1>
           <p id="heroSubtitle">রাউটারের তার ও ঝামেলা দূর করুন দেয়ালেই। শক্তপোক্ত বিল্ড কোয়ালিটি, সহজ ইনস্টলেশন এবং কালো ও সাদা—দুইটি আকর্ষণীয় রঙে।</p>
           <div class="hero-price">
@@ -648,8 +725,8 @@
             <span class="old" id="heroOldPrice">৳৭৫০</span>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn btn-accent" onclick="previewHeroColor(0)">কালো অর্ডার করুন (৳৪৯৯)</button>
-            <button type="button" class="btn btn-outline" onclick="previewHeroColor(1)">সাদা দেখুন ও অর্ডার (৳৪৯৯)</button>
+            <button type="button" class="btn btn-accent" onclick="addHeroVariantToCart(0, true)">কালো কার্টে যোগ ও অর্ডার</button>
+            <button type="button" class="btn btn-outline" onclick="addHeroVariantToCart(1, false)">সাদা কার্টে যোগ করুন</button>
           </div>
         </div>
         <div class="hero-preview-box">
@@ -665,7 +742,7 @@
       <div class="section-head">
         <div>
           <h2>আমাদের পণ্যসমূহ</h2>
-          <p>কালার সিলেক্ট করে সরাসরি ক্যাশ অন ডেলিভারিতে অর্ডার করুন</p>
+          <p>একাধিক পণ্য বা কালার কার্টে যোগ করে একসাথে অর্ডার করুন</p>
         </div>
         <div class="filter-bar" id="productFilterBar">
           <button type="button" class="filter-btn active" onclick="setProductFilter('all', this)">সব পণ্য</button>
@@ -681,72 +758,58 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>অর্ডার ফর্ম</h2>
-          <p>কোনো অগ্রিম টাকা ছাড়া পণ্য হাতে পেয়ে পেমেন্ট করুন</p>
+          <h2>কার্ট ও ক্যাশ অন ডেলিভারি অর্ডার ফর্ম</h2>
+          <p>কার্টের আইটেমগুলো যাচাই করে নিচের ফর্ম পূরণ করুন</p>
         </div>
       </div>
 
       <div class="order-box">
-        <form id="orderForm" class="form-grid">
-          <div class="form-group">
-            <label for="orderProduct">পণ্য নির্বাচন করুন *</label>
-            <select id="orderProduct" required></select>
-          </div>
+        <div>
+          <h3 style="margin-bottom: 12px;">আপনার কার্ট (<span id="cartTitleCount">0</span> আইটেম)</h3>
+          <div id="cartItemsList" class="cart-items-box"></div>
 
-          <div class="form-group">
-            <label for="orderColor">কালার / ভেরিয়েন্ট *</label>
-            <select id="orderColor" required></select>
-          </div>
+          <form id="orderForm" class="form-grid" style="margin-top: 14px;">
+            <div class="form-group">
+              <label for="customerName">আপনার নাম *</label>
+              <input type="text" id="customerName" placeholder="আপনার পূর্ণ নাম" required />
+            </div>
 
-          <div class="form-group">
-            <label for="customerName">আপনার নাম *</label>
-            <input type="text" id="customerName" placeholder="আপনার পূর্ণ নাম" required />
-          </div>
+            <div class="form-group">
+              <label for="customerPhone">মোবাইল নম্বর (১১ ডিজিট) *</label>
+              <input type="tel" id="customerPhone" placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" required />
+            </div>
 
-          <div class="form-group">
-            <label for="customerPhone">মোবাইল নম্বর (১১ ডিজিট) *</label>
-            <input type="tel" id="customerPhone" placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" required />
-          </div>
+            <div class="form-group full">
+              <label for="deliveryZone">ডেলিভারি এলাকা *</label>
+              <select id="deliveryZone" required>
+                <option value="inside">ঢাকার ভিতরে</option>
+                <option value="outside" selected>ঢাকার বাইরে / সারা বাংলাদেশ</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label for="deliveryZone">ডেলিভারি এলাকা *</label>
-            <select id="deliveryZone" required>
-              <option value="inside">ঢাকার ভিতরে</option>
-              <option value="outside" selected>ঢাকার বাইরে / সারা বাংলাদেশ</option>
-            </select>
-          </div>
+            <div class="form-group full">
+              <label for="customerAddress">সম্পূর্ণ ঠিকানা *</label>
+              <textarea id="customerAddress" rows="2" placeholder="বাড়ি/রোড/বাজার, থানা বা উপজেলা, জেলা" required></textarea>
+            </div>
 
-          <div class="form-group">
-            <label for="orderQty">পরিমাণ *</label>
-            <input type="number" id="orderQty" min="1" value="1" required />
-          </div>
-
-          <div class="form-group full">
-            <label for="customerAddress">সম্পূর্ণ ঠিকানা *</label>
-            <textarea id="customerAddress" rows="2" placeholder="বাড়ি/রোড/বাজার, থানা বা উপজেলা, জেলা" required></textarea>
-          </div>
-
-          <div class="form-group full">
-            <button type="submit" class="btn btn-primary" style="padding: 13px 20px; font-size: 1.05rem;">
-              অর্ডার কনফার্ম করুন
-            </button>
-            <div id="orderSuccessMsg" class="alert-success"></div>
-          </div>
-        </form>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary" style="padding: 13px 20px; font-size: 1.05rem;">
+                সব আইটেমসহ অর্ডার কনফার্ম করুন
+              </button>
+              <div id="orderSuccessMsg" class="alert-success"></div>
+            </div>
+          </form>
+        </div>
 
         <div class="summary-card">
           <div>
             <h3 style="margin-bottom: 12px;">অর্ডার সামারি</h3>
             <div class="summary-line">
-              <span>পণ্য:</span>
-              <strong id="sumProduct">-</strong>
+              <span>মোট আইটেম:</span>
+              <strong id="sumItemCount">০টি</strong>
             </div>
             <div class="summary-line">
-              <span>কালার:</span>
-              <strong id="sumColor">-</strong>
-            </div>
-            <div class="summary-line">
-              <span>পণ্যের মূল্য:</span>
+              <span>পণ্যের মোট মূল্য:</span>
               <strong id="sumSubtotal">৳০</strong>
             </div>
             <div class="summary-line">
@@ -759,13 +822,15 @@
             </div>
           </div>
           <p style="font-size: 0.88rem; color: var(--muted);">
-            ✔ ২৪-৭২ ঘণ্টার মধ্যে কুরিয়ারে ডেলিভারি।<br />
-            ✔ পণ্য দেখে ক্যাশ অন ডেলিভারি সুবিধা।
+            ✔ একাধিক পণ্য এক কার্টে রেখে একটি ডেলিভারি চার্জেই অর্ডার করতে পারেন।<br />
+            ✔ ২৪-৭২ ঘণ্টার মধ্যে কুরিয়ারে ক্যাশ অন ডেলিভারি।
           </p>
         </div>
       </div>
     </div>
   </section>
+
+  <div id="toastMsg" class="toast-msg"></div>
 
   <footer>
     <div class="container footer-wrap">
@@ -898,7 +963,7 @@
                   <th>আইডি</th>
                   <th>কাস্টমার</th>
                   <th>ফোন</th>
-                  <th>পণ্য ও কালার</th>
+                  <th>কার্ট আইটেমসমূহ</th>
                   <th>ঠিকানা</th>
                   <th>মোট বিল</th>
                   <th>স্ট্যাটাস</th>
@@ -982,10 +1047,11 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v8',
-      orders: 'aponexpress_orders_v8',
-      settings: 'aponexpress_settings_v8',
-      visitors: 'aponexpress_visitors_v8',
+      products: 'aponexpress_products_v9',
+      orders: 'aponexpress_orders_v9',
+      settings: 'aponexpress_settings_v9',
+      visitors: 'aponexpress_visitors_v9',
+      cart: 'aponexpress_cart_v9',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1046,7 +1112,18 @@
     let orders = loadData(STORAGE_KEYS.orders, []);
     let settings = loadData(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
     let visitors = loadData(STORAGE_KEYS.visitors, []);
+    let cart = loadData(STORAGE_KEYS.cart, []);
     let currentFilter = 'all';
+
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2200);
+    }
 
     function getTodayDateKey() {
       return new Date().toISOString().slice(0, 10);
@@ -1158,6 +1235,15 @@
       document.getElementById('heroPreviewLabel').textContent = 'ভেরিয়েন্ট: ' + v.label;
     }
 
+    window.addHeroVariantToCart = function(variantIdx, goCheckout) {
+      const mainProd = products.find(p => p.id === 'wifi-stand') || products[0];
+      if (!mainProd || !mainProd.variants[variantIdx]) return;
+      activeVariantIndex[mainProd.id] = variantIdx;
+      renderHero();
+      renderProducts();
+      addToCart(mainProd.id, variantIdx, goCheckout);
+    };
+
     window.setProductFilter = function(filterKey, btnEl) {
       currentFilter = filterKey;
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -1176,7 +1262,6 @@
 
       if (!filtered.length) {
         grid.innerHTML = '<p style="color:var(--muted);">এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি।</p>';
-        populateOrderProductSelect();
         return;
       }
 
@@ -1209,9 +1294,14 @@
                 <span class="price-now">${formatTk(prod.price)}</span>
                 ${prod.oldPrice ? `<span class="price-old">${formatTk(prod.oldPrice)}</span>` : ''}
               </div>
-              <button type="button" class="btn btn-accent btn-sm" onclick="selectProductForOrder('${prod.id}', '${currentVar.label}')">
-                অর্ডার করুন
-              </button>
+              <div class="card-btns">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('${prod.id}', ${vIdx}, false)">
+                  + কার্টে যোগ
+                </button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="addToCart('${prod.id}', ${vIdx}, true)">
+                  অর্ডার
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -1219,8 +1309,6 @@
         attachImageFallback(img);
         grid.appendChild(card);
       });
-
-      populateOrderProductSelect();
     }
 
     window.changeCardVariant = function(prodId, idx) {
@@ -1229,91 +1317,121 @@
       if (prodId === 'wifi-stand') renderHero();
     };
 
-    window.previewHeroColor = function(variantIdx) {
-      const mainProd = products.find(p => p.id === 'wifi-stand') || products[0];
-      if (!mainProd || !mainProd.variants[variantIdx]) return;
-      activeVariantIndex[mainProd.id] = variantIdx;
-      renderHero();
-      renderProducts();
-      selectProductForOrder(mainProd.id, mainProd.variants[variantIdx].label);
+    window.addToCart = function(prodId, variantIdx = 0, scrollToOrder = false) {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const variant = (prod.variants && prod.variants[variantIdx]) || (prod.variants && prod.variants[0]) || { label: 'স্ট্যান্ডার্ড' };
+      const key = `${prod.id}__${variant.label}`;
+
+      const existing = cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          productId: prod.id,
+          productName: prod.name,
+          color: variant.label,
+          price: Number(prod.price),
+          qty: 1
+        });
+      }
+
+      saveData(STORAGE_KEYS.cart, cart);
+      renderCartAndSummary();
+      showToast(`কার্টে যুক্ত হয়েছে: ${prod.name} (${variant.label})`);
+
+      if (scrollToOrder) {
+        document.getElementById('order-section').scrollIntoView({ behavior: 'smooth' });
+      }
     };
 
-    function populateOrderProductSelect(selectedId = null, selectedColorLabel = null) {
-      const prodSelect = document.getElementById('orderProduct');
-      const currentVal = selectedId || prodSelect.value || (products[0] && products[0].id);
+    window.updateCartQty = function(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      saveData(STORAGE_KEYS.cart, cart);
+      renderCartAndSummary();
+    };
 
-      prodSelect.innerHTML = products.map(p =>
-        `<option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${p.name} — ${formatTk(p.price)}</option>`
-      ).join('');
+    window.removeCartItem = function(idx) {
+      cart.splice(idx, 1);
+      saveData(STORAGE_KEYS.cart, cart);
+      renderCartAndSummary();
+    };
 
-      populateColorSelect(selectedColorLabel);
-      updateOrderSummary();
-    }
-
-    function populateColorSelect(preferredLabel = null) {
-      const prodId = document.getElementById('orderProduct').value;
-      const colorSelect = document.getElementById('orderColor');
-      const prod = products.find(p => p.id === prodId);
-      const variants = (prod && prod.variants && prod.variants.length) ? prod.variants : [{ label: 'স্ট্যান্ডার্ড' }];
-
-      colorSelect.innerHTML = variants.map(v => {
-        const match = preferredLabel && v.label.toLowerCase().includes(preferredLabel.toLowerCase());
-        return `<option value="${v.label}" ${match ? 'selected' : ''}>${v.label}</option>`;
-      }).join('');
-    }
-
-    window.selectProductForOrder = function(prodId, colorKeyword = null) {
-      populateOrderProductSelect(prodId, colorKeyword);
+    window.goToCartOrder = function() {
       document.getElementById('order-section').scrollIntoView({ behavior: 'smooth' });
     };
 
-    function updateOrderSummary() {
-      const prodId = document.getElementById('orderProduct').value;
-      const colorVal = document.getElementById('orderColor').value;
-      const zoneVal = document.getElementById('deliveryZone').value;
-      const qty = Math.max(1, parseInt(document.getElementById('orderQty').value || '1', 10));
+    function renderCartAndSummary() {
+      const totalQty = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
 
-      const prod = products.find(p => p.id === prodId) || products[0];
-      const subtotal = (prod ? Number(prod.price) : 0) * qty;
-      const delivery = zoneVal === 'inside' ? Number(settings.deliveryInside) : Number(settings.deliveryOutside);
+      document.getElementById('headerCartCount').textContent = totalQty;
+      document.getElementById('cartTitleCount').textContent = totalQty.toLocaleString('bn-BD');
+
+      const listEl = document.getElementById('cartItemsList');
+      if (!cart.length) {
+        listEl.innerHTML = '<div style="background:#fff; border:1px dashed var(--border); border-radius:12px; padding:16px; text-align:center; color:var(--muted);">আপনার কার্ট এখনো খালি। উপরের পণ্য থেকে <strong>+ কার্টে যোগ</strong> বাটনে ক্লিক করুন।</div>';
+      } else {
+        listEl.innerHTML = cart.map((item, idx) => `
+          <div class="cart-item-row">
+            <div>
+              <div style="font-weight:700;">${item.productName}</div>
+              <small style="color:var(--muted);">${item.color} • ${formatTk(item.price)} each</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, -1)">-</button>
+                <strong style="min-width:20px; text-align:center;">${item.qty}</strong>
+                <button type="button" class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+              </div>
+              <strong style="min-width:64px; text-align:right; color:var(--primary-dark);">${formatTk(item.price * item.qty)}</strong>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const zoneVal = document.getElementById('deliveryZone').value;
+      const delivery = cart.length ? (zoneVal === 'inside' ? Number(settings.deliveryInside) : Number(settings.deliveryOutside)) : 0;
       const total = subtotal + delivery;
 
-      document.getElementById('sumProduct').textContent = prod ? `${prod.name} (x${qty})` : '-';
-      document.getElementById('sumColor').textContent = colorVal || '-';
+      document.getElementById('sumItemCount').textContent = `${totalQty.toLocaleString('bn-BD')}টি`;
       document.getElementById('sumSubtotal').textContent = formatTk(subtotal);
       document.getElementById('sumDelivery').textContent = formatTk(delivery);
       document.getElementById('sumTotal').textContent = formatTk(total);
     }
 
-    document.getElementById('orderProduct').addEventListener('change', () => {
-      populateColorSelect();
-      updateOrderSummary();
-    });
-    document.getElementById('orderColor').addEventListener('change', updateOrderSummary);
-    document.getElementById('deliveryZone').addEventListener('change', updateOrderSummary);
-    document.getElementById('orderQty').addEventListener('input', updateOrderSummary);
+    document.getElementById('deliveryZone').addEventListener('change', renderCartAndSummary);
 
     document.getElementById('orderForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      const prodId = document.getElementById('orderProduct').value;
-      const prod = products.find(p => p.id === prodId);
-      const color = document.getElementById('orderColor').value;
+      if (!cart.length) {
+        alert('দয়া করে আগে কার্টে অন্তত একটি পণ্য যোগ করুন।');
+        return;
+      }
+
       const name = document.getElementById('customerName').value.trim();
       const phone = document.getElementById('customerPhone').value.trim();
       const zone = document.getElementById('deliveryZone').value;
-      const qty = Math.max(1, parseInt(document.getElementById('orderQty').value || '1', 10));
       const address = document.getElementById('customerAddress').value.trim();
 
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
       const delivery = zone === 'inside' ? Number(settings.deliveryInside) : Number(settings.deliveryOutside);
-      const total = (prod ? Number(prod.price) * qty : 0) + delivery;
+      const total = subtotal + delivery;
+
+      const itemsSummaryText = cart.map(i => `${i.productName} (${i.color}) × ${i.qty}`).join(' | ');
 
       const newOrder = {
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
         customerName: name,
         phone,
-        productName: prod ? prod.name : prodId,
-        color,
-        qty,
+        itemsSummary: itemsSummaryText,
+        items: [...cart],
         address,
         zone: zone === 'inside' ? 'ঢাকার ভিতরে' : 'ঢাকার বাইরে',
         total,
@@ -1323,12 +1441,15 @@
       orders.unshift(newOrder);
       saveData(STORAGE_KEYS.orders, orders);
 
+      cart = [];
+      saveData(STORAGE_KEYS.cart, cart);
+      renderCartAndSummary();
+
       const msgEl = document.getElementById('orderSuccessMsg');
       msgEl.style.display = 'block';
-      msgEl.textContent = `ধন্যবাদ ${name}! আপনার অর্ডার (${newOrder.id}) গ্রহণ করা হয়েছে। মোট বিল: ${formatTk(total)}।`;
+      msgEl.textContent = `ধন্যবাদ ${name}! আপনার কার্ট অর্ডার (${newOrder.id}) গ্রহণ করা হয়েছে। সর্বমোট বিল: ${formatTk(total)}।`;
 
       this.reset();
-      populateOrderProductSelect(prodId, color);
       renderAdminOrders();
       updateDashboardOverview();
     });
@@ -1510,12 +1631,13 @@
       }
 
       orders.forEach((ord, idx) => {
+        const displayItems = ord.itemsSummary || `${ord.productName || ''} (${ord.color || ''}) × ${ord.qty || 1}`;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${ord.id}</strong></td>
           <td>${ord.customerName}</td>
           <td><a href="tel:${ord.phone}">${ord.phone}</a></td>
-          <td>${ord.productName}<br><small>${ord.color} × ${ord.qty}</small></td>
+          <td>${displayItems}</td>
           <td>${ord.address} <small>(${ord.zone})</small></td>
           <td><strong>${formatTk(ord.total)}</strong></td>
           <td>
@@ -1554,7 +1676,7 @@
       if (newPass) settings.ownerPass = newPass;
       saveData(STORAGE_KEYS.settings, settings);
       document.getElementById('setNewPass').value = '';
-      updateOrderSummary();
+      renderCartAndSummary();
       alert('সেটিংস সেভ হয়েছে!');
     });
 
@@ -1562,22 +1684,24 @@
       if (!confirm('ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?')) return;
       products = [...DEFAULT_PRODUCTS];
       orders = [];
+      cart = [];
       settings = { ...DEFAULT_SETTINGS };
       saveData(STORAGE_KEYS.products, products);
       saveData(STORAGE_KEYS.orders, orders);
+      saveData(STORAGE_KEYS.cart, cart);
       saveData(STORAGE_KEYS.settings, settings);
       renderHero();
       renderProducts();
+      renderCartAndSummary();
       renderAdminProducts();
       renderAdminOrders();
-      updateOrderSummary();
       updateDashboardOverview();
     };
 
     recordPageVisit();
     renderHero();
     renderProducts();
-    updateOrderSummary();
+    renderCartAndSummary();
     updateDashboardOverview();
   </script>
 </body>
