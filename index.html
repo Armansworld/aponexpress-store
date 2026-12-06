@@ -17,6 +17,7 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --accent: #ea580c;
+      --star: #d97706;
       --border: #e2e8f0;
       --success: #15803d;
       --danger: #b91c1c;
@@ -339,7 +340,19 @@
     .product-title {
       font-size: 1.15rem;
       font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .rating-summary-line {
+      font-size: 0.88rem;
+      color: var(--star);
+      font-weight: 700;
       margin-bottom: 6px;
+    }
+
+    .rating-summary-line span.muted-count {
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .product-desc {
@@ -523,6 +536,47 @@
       display: none;
     }
 
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .review-form-card, .review-list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .review-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .owner-reply-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0fdfa;
+      border-left: 3px solid var(--primary);
+      font-size: 0.9rem;
+    }
+
     .toast-msg {
       position: fixed;
       bottom: 20px;
@@ -673,7 +727,7 @@
     }
 
     @media (max-width: 860px) {
-      .hero-card, .order-box {
+      .hero-card, .order-box, .reviews-grid {
         grid-template-columns: 1fr;
         padding: 20px;
       }
@@ -702,6 +756,7 @@
       </a>
       <nav class="nav-links">
         <a href="#products">পণ্যসমূহ</a>
+        <a href="#reviews-section">রিভিউ ও রেটিং</a>
         <a href="#order-section">কার্ট ও অর্ডার</a>
       </nav>
       <div class="nav-actions">
@@ -751,6 +806,61 @@
         </div>
       </div>
       <div id="productsGrid" class="products-grid"></div>
+    </div>
+  </section>
+
+  <section id="reviews-section" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>কাস্টমার রেটিং ও মতামত</h2>
+          <p>পণ্য সম্পর্কে আপনার গুরুত্বপূর্ণ মতামত ও রেটিং দিন</p>
+        </div>
+        <div style="min-width:220px;">
+          <select id="reviewFilterProduct" onchange="renderReviewsList()">
+            <option value="all">সব পণ্যের রিভিউ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-form-card">
+          <h3 style="margin-bottom:12px;">নতুন রিভিউ লিখুন</h3>
+          <form id="reviewForm" class="form-grid">
+            <div class="form-group full">
+              <label for="reviewProductSelect">পণ্য নির্বাচন করুন *</label>
+              <select id="reviewProductSelect" required></select>
+            </div>
+            <div class="form-group">
+              <label for="reviewerName">আপনার নাম *</label>
+              <input type="text" id="reviewerName" placeholder="আপনার নাম" required />
+            </div>
+            <div class="form-group">
+              <label for="reviewRating">রেটিং *</label>
+              <select id="reviewRating" required>
+                <option value="5">★★★★★ (৫ / ৫ - দারুণ)</option>
+                <option value="4">★★★★☆ (৪ / ৫ - ভালো)</option>
+                <option value="3">★★★☆☆ (৩ / ৫ - মোটামুটি)</option>
+                <option value="2">★★☆☆☆ (২ / ৫ - কম ভালো)</option>
+                <option value="1">★☆☆☆☆ (১ / ৫ - খারাপ)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="reviewComment">আপনার গুরুত্বপূর্ণ মতামত *</label>
+              <textarea id="reviewComment" rows="3" placeholder="পণ্যটি কেমন লেগেছে তা লিখুন..." required></textarea>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary">রিভিউ সাবমিট করুন</button>
+              <div id="reviewSuccessMsg" class="alert-success"></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="review-list-card">
+          <h3 style="margin-bottom:12px;">ক্রেতাদের মতামত (<span id="totalReviewsCount">0</span>)</h3>
+          <div id="reviewsListContainer"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -880,8 +990,8 @@
             <div class="value" id="dashTotalSales">৳০</div>
           </div>
           <div class="stat-box">
-            <div class="label">মোট পণ্য</div>
-            <div class="value" id="dashTotalProducts">০</div>
+            <div class="label">মোট রিভিউ</div>
+            <div class="value" id="dashTotalReviews">০</div>
           </div>
           <div class="stat-box">
             <div class="label">মোট ভিজিট</div>
@@ -892,6 +1002,7 @@
         <div class="admin-tabs">
           <button type="button" class="tab-btn active" onclick="switchAdminTab('tabProducts', this)">পণ্য ম্যানেজ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddProduct', this)">+ নতুন পণ্য যোগ</button>
+          <button type="button" class="tab-btn" onclick="switchAdminTab('tabReviews', this)">রিভিউ ও রিপ্লাই (<span id="adminReviewBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabOrders', this)">অর্ডার (<span id="orderCountBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabVisitors', this)">ভিজিটর হিসাব (<span id="visitorCountBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">নিরাপত্তা ও সেটিংস</button>
@@ -945,7 +1056,7 @@
                 <input type="text" id="newProdColor2Img" placeholder="./item2.jpg বা https://..." />
               </div>
               <div class="form-group full">
-                <label>বিবরণ</label>
+                <label>বিস্তারিত বিবরণ</label>
                 <textarea id="newProdDesc" rows="2"></textarea>
               </div>
               <div class="form-group full">
@@ -953,6 +1064,10 @@
               </div>
             </form>
           </div>
+        </div>
+
+        <div id="tabReviews" class="admin-section">
+          <div id="adminReviewsList"></div>
         </div>
 
         <div id="tabOrders" class="admin-section">
@@ -1047,11 +1162,12 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v10',
-      orders: 'aponexpress_orders_v10',
-      settings: 'aponexpress_settings_v10',
-      visitors: 'aponexpress_visitors_v10',
-      cart: 'aponexpress_cart_v10',
+      products: 'aponexpress_products_v11',
+      orders: 'aponexpress_orders_v11',
+      settings: 'aponexpress_settings_v11',
+      visitors: 'aponexpress_visitors_v11',
+      cart: 'aponexpress_cart_v11',
+      reviews: 'aponexpress_reviews_v11',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1087,7 +1203,19 @@
       }
     ];
 
-    // SHA-256 hash of "1234"
+    const DEFAULT_REVIEWS = [
+      {
+        id: 'rev-1',
+        productId: 'wifi-stand',
+        productName: 'ওয়াইফাই ওয়াল স্ট্যান্ড (WiFi Wall Stand)',
+        reviewerName: 'রফিকুল ইসলাম',
+        rating: 5,
+        comment: 'স্ট্যান্ডটি খুব শক্ত ও সুন্দর। রাউটারের তারগুলো সুন্দরভাবে গুছিয়ে রাখা যাচ্ছে।',
+        dateText: 'আজ',
+        ownerReply: 'ধন্যবাদ রফিকুল ভাই! আপনার মতামতের জন্য কৃতজ্ঞ।'
+      }
+    ];
+
     const DEFAULT_PASS_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 
     const DEFAULT_SETTINGS = {
@@ -1127,6 +1255,7 @@
     }
     let visitors = loadData(STORAGE_KEYS.visitors, []);
     let cart = loadData(STORAGE_KEYS.cart, []);
+    let reviews = loadData(STORAGE_KEYS.reviews, DEFAULT_REVIEWS);
     let currentFilter = 'all';
 
     let failedAttempts = 0;
@@ -1209,7 +1338,8 @@
       const salesSum = validOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
       document.getElementById('dashTotalOrders').textContent = orders.length.toLocaleString('bn-BD');
       document.getElementById('dashTotalSales').textContent = formatTk(salesSum);
-      document.getElementById('dashTotalProducts').textContent = products.length.toLocaleString('bn-BD');
+      document.getElementById('dashTotalReviews').textContent = reviews.length.toLocaleString('bn-BD');
+      document.getElementById('adminReviewBadge').textContent = reviews.length;
     }
 
     window.clearVisitorLogs = function() {
@@ -1227,6 +1357,165 @@
     function formatTk(num) {
       return '৳' + Number(num || 0).toLocaleString('bn-BD');
     }
+
+    function renderStarsText(rating) {
+      const r = Math.max(1, Math.min(5, Number(rating || 5)));
+      return '★'.repeat(r) + '☆'.repeat(5 - r);
+    }
+
+    function getProductRatingInfo(productId) {
+      const matched = reviews.filter(rev => rev.productId === productId);
+      if (!matched.length) {
+        return { avg: '৫.০', count: 0 };
+      }
+      const sum = matched.reduce((acc, item) => acc + Number(item.rating || 5), 0);
+      return {
+        avg: (sum / matched.length).toFixed(1),
+        count: matched.length
+      };
+    }
+
+    function populateReviewProductSelects() {
+      const formSel = document.getElementById('reviewProductSelect');
+      const filterSel = document.getElementById('reviewFilterProduct');
+      const prevFormVal = formSel.value;
+      const prevFilterVal = filterSel.value || 'all';
+
+      formSel.innerHTML = products.map(p =>
+        `<option value="${p.id}">${p.name}</option>`
+      ).join('');
+      if (prevFormVal && products.some(p => p.id === prevFormVal)) {
+        formSel.value = prevFormVal;
+      }
+
+      filterSel.innerHTML = '<option value="all">সব পণ্যের রিভিউ</option>' + products.map(p =>
+        `<option value="${p.id}">${p.name}</option>`
+      ).join('');
+      if (prevFilterVal === 'all' || products.some(p => p.id === prevFilterVal)) {
+        filterSel.value = prevFilterVal;
+      }
+    }
+
+    function renderReviewsList() {
+      const filterId = document.getElementById('reviewFilterProduct').value;
+      const listEl = document.getElementById('reviewsListContainer');
+      const visibleReviews = filterId === 'all'
+        ? reviews
+        : reviews.filter(r => r.productId === filterId);
+
+      document.getElementById('totalReviewsCount').textContent = visibleReviews.length.toLocaleString('bn-BD');
+
+      if (!visibleReviews.length) {
+        listEl.innerHTML = '<p style="color:var(--muted);">এই পণ্যের জন্য এখনো কোনো রিভিউ দেওয়া হয়নি। আপনিই প্রথম মতামত দিন!</p>';
+        return;
+      }
+
+      listEl.innerHTML = visibleReviews.map(rev => `
+        <div class="review-item">
+          <div class="review-top">
+            <div>
+              <strong>${rev.reviewerName}</strong>
+              <span style="color:var(--muted); font-size:0.84rem;"> • ${rev.productName}</span>
+            </div>
+            <div style="color:var(--star); font-weight:700;">${renderStarsText(rev.rating)} (${rev.rating}/৫)</div>
+          </div>
+          <p style="font-size:0.94rem;">${rev.comment}</p>
+          <small style="color:var(--muted);">${rev.dateText || ''}</small>
+          ${rev.ownerReply ? `
+            <div class="owner-reply-box">
+              <strong style="color:var(--primary-dark);">ওনারের রিপ্লাই:</strong> ${rev.ownerReply}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('reviewProductSelect').value;
+      const prod = products.find(p => p.id === prodId);
+      const reviewerName = document.getElementById('reviewerName').value.trim();
+      const rating = Number(document.getElementById('reviewRating').value);
+      const comment = document.getElementById('reviewComment').value.trim();
+
+      const newReview = {
+        id: 'rev-' + Date.now(),
+        productId: prodId,
+        productName: prod ? prod.name : 'পণ্য',
+        reviewerName,
+        rating,
+        comment,
+        dateText: new Date().toLocaleDateString('bn-BD'),
+        ownerReply: ''
+      };
+
+      reviews.unshift(newReview);
+      saveData(STORAGE_KEYS.reviews, reviews);
+
+      const msgEl = document.getElementById('reviewSuccessMsg');
+      msgEl.style.display = 'block';
+      msgEl.textContent = 'ধন্যবাদ! আপনার মূল্যবান রেটিং ও মতামত প্রকাশিত হয়েছে।';
+
+      this.reset();
+      populateReviewProductSelects();
+      renderProducts();
+      renderReviewsList();
+      renderAdminReviews();
+      updateDashboardOverview();
+    });
+
+    function renderAdminReviews() {
+      document.getElementById('adminReviewBadge').textContent = reviews.length;
+      const container = document.getElementById('adminReviewsList');
+      container.innerHTML = '';
+
+      if (!reviews.length) {
+        container.innerHTML = '<div class="admin-card" style="text-align:center;">কোনো রিভিউ নেই।</div>';
+        return;
+      }
+
+      reviews.forEach((rev, idx) => {
+        const box = document.createElement('div');
+        box.className = 'admin-card';
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div>
+              <strong>${rev.reviewerName}</strong> — <span style="color:var(--star); font-weight:700;">${renderStarsText(rev.rating)} (${rev.rating}/৫)</span>
+              <div style="font-size:0.85rem; color:var(--muted);">পণ্য: ${rev.productName}</div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteReview(${idx})">রিভিউ ডিলিট</button>
+          </div>
+          <p style="margin-bottom:10px;">${rev.comment}</p>
+          <div class="form-group">
+            <label>ওনার রিপ্লাই লিখুন বা আপডেট করুন</label>
+            <textarea id="replyInput_${idx}" rows="2" placeholder="ক্রেতার মতামতের উত্তর লিখুন...">${rev.ownerReply || ''}</textarea>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveReviewReply(${idx})">রিপ্লাই সেভ করুন</button>
+          </div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    window.saveReviewReply = function(idx) {
+      if (!reviews[idx]) return;
+      reviews[idx].ownerReply = document.getElementById(`replyInput_${idx}`).value.trim();
+      saveData(STORAGE_KEYS.reviews, reviews);
+      renderReviewsList();
+      renderAdminReviews();
+      alert('রিপ্লাই সেভ হয়েছে!');
+    };
+
+    window.deleteReview = function(idx) {
+      if (!confirm('এই রিভিউটি মুছে ফেলবেন?')) return;
+      reviews.splice(idx, 1);
+      saveData(STORAGE_KEYS.reviews, reviews);
+      renderProducts();
+      renderReviewsList();
+      renderAdminReviews();
+      updateDashboardOverview();
+    };
 
     function attachImageFallback(imgEl) {
       imgEl.onerror = function() {
@@ -1286,6 +1575,7 @@
       filtered.forEach(prod => {
         const vIdx = activeVariantIndex[prod.id] || 0;
         const currentVar = prod.variants[vIdx] || prod.variants[0] || { label: 'ডিফল্ট', image: FALLBACK_IMG };
+        const ratingInfo = getProductRatingInfo(prod.id);
 
         const chipsHtml = (prod.variants || []).map((v, idx) => `
           <button type="button" class="color-chip ${idx === vIdx ? 'active' : ''}" onclick="changeCardVariant('${prod.id}', ${idx})">
@@ -1304,6 +1594,9 @@
           <div class="product-body">
             <div>
               <h3 class="product-title">${prod.name}</h3>
+              <div class="rating-summary-line">
+                ★ ${ratingInfo.avg} <span class="muted-count">(${ratingInfo.count} রিভিউ)</span>
+              </div>
               <p class="product-desc">${prod.description || ''}</p>
               <div class="color-row">${chipsHtml}</div>
             </div>
@@ -1571,6 +1864,7 @@
       document.getElementById('setDeliveryInside').value = settings.deliveryInside;
       document.getElementById('setDeliveryOutside').value = settings.deliveryOutside;
       renderAdminProducts();
+      renderAdminReviews();
       renderAdminOrders();
       renderVisitorStats();
       updateDashboardOverview();
@@ -1583,6 +1877,7 @@
       document.getElementById(tabId).classList.add('active');
       if (tabId === 'tabVisitors') renderVisitorStats();
       if (tabId === 'tabOrders') renderAdminOrders();
+      if (tabId === 'tabReviews') renderAdminReviews();
       updateDashboardOverview();
     };
 
@@ -1611,6 +1906,17 @@
               <input type="number" id="editPrice_${idx}" value="${p.price}" />
             </div>
             <div class="form-group">
+              <label>ব্যাজ</label>
+              <input type="text" id="editBadge_${idx}" value="${p.badge || ''}" />
+            </div>
+            <div class="form-group">
+              <label>ক্যাটাগরি</label>
+              <select id="editCategory_${idx}">
+                <option value="bestseller" ${(p.category || '') === 'bestseller' ? 'selected' : ''}>বেস্টসেলার</option>
+                <option value="new" ${(p.category || 'new') === 'new' ? 'selected' : ''}>নতুন পণ্য</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>${v1.label} ছবির লিংক/ফাইল</label>
               <input type="text" id="editImg1_${idx}" value="${v1.image || ''}" />
             </div>
@@ -1619,7 +1925,11 @@
               <input type="text" id="editImg2_${idx}" value="${v2.image || ''}" />
             </div>
             <div class="form-group full">
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveProductEdits(${idx})">পরিবর্তন সেভ করুন</button>
+              <label>পণ্যের বিস্তারিত তথ্য / বিবরণ</label>
+              <textarea id="editDesc_${idx}" rows="2">${p.description || ''}</textarea>
+            </div>
+            <div class="form-group full">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveProductEdits(${idx})">বিস্তারিত তথ্য সেভ করুন</button>
             </div>
           </div>
         `;
@@ -1631,20 +1941,25 @@
       const prod = products[idx];
       prod.name = document.getElementById(`editName_${idx}`).value.trim() || prod.name;
       prod.price = Number(document.getElementById(`editPrice_${idx}`).value || prod.price);
+      prod.badge = document.getElementById(`editBadge_${idx}`).value.trim() || prod.badge;
+      prod.category = document.getElementById(`editCategory_${idx}`).value;
+      prod.description = document.getElementById(`editDesc_${idx}`).value.trim();
       if (prod.variants[0]) prod.variants[0].image = document.getElementById(`editImg1_${idx}`).value.trim();
       if (prod.variants[1]) prod.variants[1].image = document.getElementById(`editImg2_${idx}`).value.trim();
       saveData(STORAGE_KEYS.products, products);
+      populateReviewProductSelects();
       renderHero();
       renderProducts();
       renderAdminProducts();
       updateDashboardOverview();
-      alert('সেভ হয়েছে!');
+      alert('পণ্যের তথ্য সেভ হয়েছে!');
     };
 
     window.deleteProduct = function(idx) {
       if (!confirm('এই পণ্যটি মুছে ফেলবেন?')) return;
       products.splice(idx, 1);
       saveData(STORAGE_KEYS.products, products);
+      populateReviewProductSelects();
       renderHero();
       renderProducts();
       renderAdminProducts();
@@ -1684,6 +1999,7 @@
       activeVariantIndex[newProd.id] = 0;
       saveData(STORAGE_KEYS.products, products);
       this.reset();
+      populateReviewProductSelects();
       renderProducts();
       renderAdminProducts();
       updateDashboardOverview();
@@ -1757,22 +2073,29 @@
       products = [...DEFAULT_PRODUCTS];
       orders = [];
       cart = [];
+      reviews = [...DEFAULT_REVIEWS];
       settings = { ...DEFAULT_SETTINGS };
       saveData(STORAGE_KEYS.products, products);
       saveData(STORAGE_KEYS.orders, orders);
       saveData(STORAGE_KEYS.cart, cart);
+      saveData(STORAGE_KEYS.reviews, reviews);
       saveData(STORAGE_KEYS.settings, settings);
+      populateReviewProductSelects();
       renderHero();
       renderProducts();
+      renderReviewsList();
       renderCartAndSummary();
       renderAdminProducts();
+      renderAdminReviews();
       renderAdminOrders();
       updateDashboardOverview();
     };
 
     recordPageVisit();
+    populateReviewProductSelects();
     renderHero();
     renderProducts();
+    renderReviewsList();
     renderCartAndSummary();
     updateDashboardOverview();
   </script>
