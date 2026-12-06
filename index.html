@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f8fb;
+      --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-soft: #eef2f7;
       --text: #0f172a;
@@ -17,12 +17,14 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --accent: #ea580c;
+      --accent-dark: #c2410c;
       --star: #d97706;
       --border: #e2e8f0;
       --success: #15803d;
       --danger: #b91c1c;
-      --shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
+      --shadow-hover: 0 20px 44px rgba(15, 23, 42, 0.12);
+      --radius: 18px;
     }
 
     * {
@@ -37,9 +39,10 @@
 
     body {
       font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #e6fffa 0%, var(--bg) 42%, #fff7ed 100%);
       color: var(--text);
       line-height: 1.6;
+      min-height: 100vh;
     }
 
     a {
@@ -52,7 +55,7 @@
     }
 
     .container {
-      width: min(1160px, 92%);
+      width: min(1180px, 92%);
       margin: 0 auto;
     }
 
@@ -60,8 +63,8 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -69,7 +72,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 68px;
+      min-height: 72px;
       gap: 12px;
     }
 
@@ -78,33 +81,82 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.28rem;
+      font-size: 1.3rem;
       color: var(--primary-dark);
     }
 
     .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--primary), #0d9488);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-dark);
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
+      gap: 10px;
+    }
+
+    .cart-logo-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .cart-logo-btn:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      transform: translateY(-1px);
+    }
+
+    .cart-svg-wrap {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--primary-dark);
+    }
+
+    .cart-count-pill {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
     }
 
     .btn {
@@ -117,7 +169,7 @@
       padding: 11px 18px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+      transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn:active {
@@ -125,13 +177,23 @@
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #0d9488);
       color: #fff;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
     }
 
     .btn-accent {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #f97316);
       color: #fff;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.22);
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
     }
 
     .btn-outline {
@@ -140,10 +202,15 @@
       border: 1px solid var(--border);
     }
 
+    .btn-outline:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
     .btn-sm {
       padding: 7px 12px;
-      font-size: 0.88rem;
-      border-radius: 9px;
+      font-size: 0.86rem;
+      border-radius: 10px;
     }
 
     .btn-danger {
@@ -151,37 +218,30 @@
       color: var(--danger);
     }
 
-    .cart-count-pill {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
     .hero {
-      padding: 28px 0 20px;
+      padding: 28px 0 18px;
     }
 
     .hero-card {
-      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 60%, #0f766e 100%);
       color: #fff;
-      border-radius: 22px;
-      padding: 28px;
+      border-radius: 24px;
+      padding: 30px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 24px;
+      gap: 26px;
       align-items: center;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-hover);
+      position: relative;
+      overflow: hidden;
     }
 
     .promo-tag {
       display: inline-block;
-      background: rgba(251, 146, 60, 0.2);
-      color: #fdba74;
-      border: 1px solid rgba(251, 146, 60, 0.4);
-      padding: 4px 12px;
+      background: rgba(251, 146, 60, 0.22);
+      color: #fed7aa;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 0.86rem;
       font-weight: 700;
@@ -189,13 +249,13 @@
     }
 
     .hero h1 {
-      font-size: clamp(1.6rem, 3.2vw, 2.45rem);
-      line-height: 1.25;
+      font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+      line-height: 1.22;
       margin-bottom: 10px;
     }
 
     .hero p {
-      color: #cbd5e1;
+      color: #e2e8f0;
       margin-bottom: 18px;
     }
 
@@ -203,11 +263,11 @@
       display: flex;
       align-items: baseline;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .hero-price .now {
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 800;
       color: #fde047;
     }
@@ -224,25 +284,26 @@
     }
 
     .hero-preview-box {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
       padding: 14px;
       text-align: center;
+      backdrop-filter: blur(8px);
     }
 
     .hero-preview-box img {
       width: 100%;
-      max-height: 260px;
+      max-height: 265px;
       object-fit: cover;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #ffffff;
       margin-bottom: 10px;
       display: block;
     }
 
     .section {
-      padding: 32px 0;
+      padding: 34px 0;
     }
 
     .section-head {
@@ -250,17 +311,28 @@
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 16px;
+      margin-bottom: 22px;
     }
 
     .section-head h2 {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 800;
     }
 
     .section-head p {
       color: var(--muted);
+    }
+
+    .catalog-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      min-width: 220px;
     }
 
     .filter-bar {
@@ -270,7 +342,7 @@
     }
 
     .filter-btn {
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
@@ -278,18 +350,20 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .filter-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
     }
 
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
     }
 
     .product-card {
@@ -300,11 +374,18 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
     }
 
     .product-img-wrap {
       position: relative;
-      height: 225px;
+      height: 232px;
       background: #ffffff;
       overflow: hidden;
     }
@@ -314,22 +395,40 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-img-wrap img {
+      transform: scale(1.04);
     }
 
     .badge-pill {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: var(--primary);
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 118, 110, 0.94);
       color: #fff;
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .discount-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(234, 88, 12, 0.94);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 9px;
       border-radius: 999px;
     }
 
     .product-body {
-      padding: 16px;
+      padding: 18px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -338,8 +437,8 @@
     }
 
     .product-title {
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.18rem;
+      font-weight: 800;
       margin-bottom: 4px;
     }
 
@@ -348,6 +447,10 @@
       color: var(--star);
       font-weight: 700;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .rating-summary-line span.muted-count {
@@ -355,16 +458,31 @@
       font-weight: 600;
     }
 
+    .quick-view-link {
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
     .product-desc {
       color: var(--muted);
       font-size: 0.92rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .color-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .color-chip {
@@ -379,6 +497,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.15s ease;
     }
 
     .color-chip.active {
@@ -399,12 +518,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 10px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
     .price-now {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--primary-dark);
     }
@@ -425,8 +544,8 @@
     .order-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
+      border-radius: 22px;
+      padding: 26px;
       box-shadow: var(--shadow);
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -464,10 +583,16 @@
       color: var(--text);
     }
 
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
     .summary-card {
       background: var(--surface-soft);
-      border-radius: 16px;
-      padding: 18px;
+      border-radius: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -519,7 +644,7 @@
     .summary-total {
       display: flex;
       justify-content: space-between;
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 800;
       color: var(--primary-dark);
       padding-top: 10px;
@@ -546,8 +671,8 @@
     .review-form-card, .review-list-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      border-radius: 20px;
+      padding: 22px;
       box-shadow: var(--shadow);
     }
 
@@ -583,20 +708,20 @@
       right: 20px;
       background: #0f172a;
       color: #fff;
-      padding: 11px 16px;
+      padding: 12px 18px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 0.92rem;
       z-index: 150;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-hover);
       display: none;
     }
 
     footer {
-      margin-top: 36px;
+      margin-top: 40px;
       background: #0f172a;
       color: #cbd5e1;
-      padding: 24px 0;
+      padding: 26px 0;
     }
 
     .footer-wrap {
@@ -627,8 +752,17 @@
       width: min(980px, 100%);
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 18px;
-      padding: 22px;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .quick-modal-panel {
+      background: #fff;
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 24px;
     }
 
     .modal-head {
@@ -741,7 +875,10 @@
         grid-template-columns: 1fr;
       }
       .hero-preview-box img, .product-img-wrap {
-        height: 210px;
+        height: 215px;
+      }
+      .search-input-wrap {
+        width: 100%;
       }
     }
   </style>
@@ -760,8 +897,16 @@
         <a href="#order-section">কার্ট ও অর্ডার</a>
       </nav>
       <div class="nav-actions">
-        <button type="button" class="btn btn-outline btn-sm" onclick="goToCartOrder()">
-          🛒 কার্ট <span id="headerCartCount" class="cart-count-pill">0</span>
+        <button type="button" class="cart-logo-btn" onclick="goToCartOrder()" aria-label="কার্ট দেখুন">
+          <span class="cart-svg-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="20" r="1.5"></circle>
+              <circle cx="18" cy="20" r="1.5"></circle>
+              <path d="M2.5 3h2.4l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 7H6.2"></path>
+            </svg>
+          </span>
+          <span>কার্ট</span>
+          <span id="headerCartCount" class="cart-count-pill">0</span>
         </button>
         <a href="#order-section" class="btn btn-accent btn-sm">অর্ডার করুন</a>
       </div>
@@ -772,7 +917,7 @@
     <div class="container">
       <div class="hero-card">
         <div>
-          <span class="promo-tag">🔥 স্পেশাল অফার • কার্টে যোগ করে একসাথে অর্ডার করুন</span>
+          <span class="promo-tag">✨ প্রিমিয়াম কালেকশন • কার্টে যোগ করে একসাথে অর্ডার করুন</span>
           <h1 id="heroTitle">স্মার্ট ওয়াইফাই ওয়াল স্ট্যান্ড — মাত্র ৳৪৯৯</h1>
           <p id="heroSubtitle">রাউটারের তার ও ঝামেলা দূর করুন দেয়ালেই। শক্তপোক্ত বিল্ড কোয়ালিটি, সহজ ইনস্টলেশন এবং কালো ও সাদা—দুইটি আকর্ষণীয় রঙে।</p>
           <div class="hero-price">
@@ -797,12 +942,17 @@
       <div class="section-head">
         <div>
           <h2>আমাদের পণ্যসমূহ</h2>
-          <p>একাধিক পণ্য বা কালার কার্টে যোগ করে একসাথে অর্ডার করুন</p>
+          <p>পছন্দের কালার ও পণ্য কার্টে যোগ করে একসাথে অর্ডার করুন</p>
         </div>
-        <div class="filter-bar" id="productFilterBar">
-          <button type="button" class="filter-btn active" onclick="setProductFilter('all', this)">সব পণ্য</button>
-          <button type="button" class="filter-btn" onclick="setProductFilter('bestseller', this)">বেস্টসেলার</button>
-          <button type="button" class="filter-btn" onclick="setProductFilter('new', this)">নতুন পণ্য</button>
+        <div class="catalog-controls">
+          <div class="search-input-wrap">
+            <input type="text" id="productSearchInput" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()" />
+          </div>
+          <div class="filter-bar" id="productFilterBar">
+            <button type="button" class="filter-btn active" onclick="setProductFilter('all', this)">সব পণ্য</button>
+            <button type="button" class="filter-btn" onclick="setProductFilter('bestseller', this)">বেস্টসেলার</button>
+            <button type="button" class="filter-btn" onclick="setProductFilter('new', this)">নতুন পণ্য</button>
+          </div>
         </div>
       </div>
       <div id="productsGrid" class="products-grid"></div>
@@ -939,6 +1089,16 @@
       </div>
     </div>
   </section>
+
+  <div id="quickViewModal" class="modal-backdrop">
+    <div class="quick-modal-panel">
+      <div class="modal-head">
+        <h3 id="qvTitle">পণ্যের বিস্তারিত</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeQuickView()">বন্ধ করুন ✕</button>
+      </div>
+      <div id="qvBody"></div>
+    </div>
+  </div>
 
   <div id="toastMsg" class="toast-msg"></div>
 
@@ -1162,12 +1322,12 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v11',
-      orders: 'aponexpress_orders_v11',
-      settings: 'aponexpress_settings_v11',
-      visitors: 'aponexpress_visitors_v11',
-      cart: 'aponexpress_cart_v11',
-      reviews: 'aponexpress_reviews_v11',
+      products: 'aponexpress_products_v12',
+      orders: 'aponexpress_orders_v12',
+      settings: 'aponexpress_settings_v12',
+      visitors: 'aponexpress_visitors_v12',
+      cart: 'aponexpress_cart_v12',
+      reviews: 'aponexpress_reviews_v12',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1183,7 +1343,7 @@
         oldPrice: 750,
         category: 'bestseller',
         badge: 'বেস্টসেলার • ৪৯৯ টাকা',
-        description: 'রাউটার নিরাপদে দেয়ালে রাখার শক্তপোক্ত ও স্টাইলিশ স্ট্যান্ড। তার গোছানো রাখে।',
+        description: 'রাউটার নিরাপদে দেয়ালে রাখার শক্তপোক্ত ও স্টাইলিশ স্ট্যান্ড। তার গোছানো রাখে এবং ঘর বা অফিসকে পরিপাটি করে।',
         variants: [
           { label: 'কালো (Black)', hex: '#1e293b', image: './Black%20Stand.jpg' },
           { label: 'সাদা (White)', hex: '#f8fafc', image: './White%20Stand.jpg' }
@@ -1196,7 +1356,7 @@
         oldPrice: 2750,
         category: 'new',
         badge: 'নতুন পণ্য',
-        description: 'ঘর বা দোকান নিরাপদ রাখতে স্মার্ট ওয়াইফাই ক্যামেরা। মোবাইল থেকেই সহজে দেখা যায়।',
+        description: 'ঘর বা দোকান নিরাপদ রাখতে স্মার্ট ওয়াইফাই ক্যামেরা। মোবাইল থেকেই সহজে লাইভ দেখা ও নিয়ন্ত্রণ করা যায়।',
         variants: [
           { label: 'স্ট্যান্ডার্ড (Standard)', hex: '#0f766e', image: './Wife%20Camera.jpg' }
         ]
@@ -1356,6 +1516,15 @@
 
     function formatTk(num) {
       return '৳' + Number(num || 0).toLocaleString('bn-BD');
+    }
+
+    function calcDiscountPercent(price, oldPrice) {
+      const p = Number(price || 0);
+      const o = Number(oldPrice || 0);
+      if (o > p && o > 0) {
+        return Math.round(((o - p) / o) * 100);
+      }
+      return 0;
     }
 
     function renderStarsText(rating) {
@@ -1562,13 +1731,18 @@
       const grid = document.getElementById('productsGrid');
       grid.innerHTML = '';
 
+      const query = (document.getElementById('productSearchInput').value || '').trim().toLowerCase();
+
       const filtered = products.filter(prod => {
-        if (currentFilter === 'all') return true;
-        return (prod.category || 'new') === currentFilter;
+        const catMatch = currentFilter === 'all' || (prod.category || 'new') === currentFilter;
+        const textMatch = !query ||
+          (prod.name || '').toLowerCase().includes(query) ||
+          (prod.description || '').toLowerCase().includes(query);
+        return catMatch && textMatch;
       });
 
       if (!filtered.length) {
-        grid.innerHTML = '<p style="color:var(--muted);">এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি।</p>';
+        grid.innerHTML = '<p style="color:var(--muted);">এই ফিল্টার বা সার্চে কোনো পণ্য পাওয়া যায়নি।</p>';
         return;
       }
 
@@ -1576,6 +1750,7 @@
         const vIdx = activeVariantIndex[prod.id] || 0;
         const currentVar = prod.variants[vIdx] || prod.variants[0] || { label: 'ডিফল্ট', image: FALLBACK_IMG };
         const ratingInfo = getProductRatingInfo(prod.id);
+        const discPct = calcDiscountPercent(prod.price, prod.oldPrice);
 
         const chipsHtml = (prod.variants || []).map((v, idx) => `
           <button type="button" class="color-chip ${idx === vIdx ? 'active' : ''}" onclick="changeCardVariant('${prod.id}', ${idx})">
@@ -1590,12 +1765,14 @@
           <div class="product-img-wrap">
             <img src="${currentVar.image || FALLBACK_IMG}" alt="${prod.name}" />
             <span class="badge-pill">${prod.badge || 'ইন স্টক'}</span>
+            ${discPct > 0 ? `<span class="discount-pill">${discPct}% ছাড়</span>` : ''}
           </div>
           <div class="product-body">
             <div>
               <h3 class="product-title">${prod.name}</h3>
               <div class="rating-summary-line">
-                ★ ${ratingInfo.avg} <span class="muted-count">(${ratingInfo.count} রিভিউ)</span>
+                <div>★ ${ratingInfo.avg} <span class="muted-count">(${ratingInfo.count} রিভিউ)</span></div>
+                <button type="button" class="quick-view-link" onclick="openQuickView('${prod.id}')">বিস্তারিত</button>
               </div>
               <p class="product-desc">${prod.description || ''}</p>
               <div class="color-row">${chipsHtml}</div>
@@ -1621,6 +1798,38 @@
         grid.appendChild(card);
       });
     }
+
+    window.openQuickView = function(prodId) {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const vIdx = activeVariantIndex[prod.id] || 0;
+      const v = prod.variants[vIdx] || prod.variants[0] || { label: 'স্ট্যান্ডার্ড', image: FALLBACK_IMG };
+      const ratingInfo = getProductRatingInfo(prod.id);
+
+      document.getElementById('qvTitle').textContent = prod.name;
+      document.getElementById('qvBody').innerHTML = `
+        <div style="display:grid; gap:16px;">
+          <img src="${v.image || FALLBACK_IMG}" alt="${prod.name}" style="width:100%; max-height:280px; object-fit:cover; border-radius:14px; background:#fff;" onerror="this.src='${FALLBACK_IMG}'" />
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <span style="font-size:1.5rem; font-weight:800; color:var(--primary-dark);">${formatTk(prod.price)}</span>
+              ${prod.oldPrice ? `<span class="price-old">${formatTk(prod.oldPrice)}</span>` : ''}
+            </div>
+            <div style="color:var(--star); font-weight:700;">★ ${ratingInfo.avg} (${ratingInfo.count} রিভিউ)</div>
+          </div>
+          <p style="color:var(--muted);">${prod.description || 'বিস্তারিত তথ্য শীঘ্রই যুক্ত হবে।'}</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="closeQuickView(); addToCart('${prod.id}', ${vIdx}, false)">+ কার্টে যোগ করুন</button>
+            <button type="button" class="btn btn-accent" onclick="closeQuickView(); addToCart('${prod.id}', ${vIdx}, true)">এখনই অর্ডার করুন</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('quickViewModal').classList.add('open');
+    };
+
+    window.closeQuickView = function() {
+      document.getElementById('quickViewModal').classList.remove('open');
+    };
 
     window.changeCardVariant = function(prodId, idx) {
       activeVariantIndex[prodId] = idx;
@@ -1950,6 +2159,7 @@
       populateReviewProductSelects();
       renderHero();
       renderProducts();
+      renderReviewsList();
       renderAdminProducts();
       updateDashboardOverview();
       alert('পণ্যের তথ্য সেভ হয়েছে!');
@@ -1962,6 +2172,7 @@
       populateReviewProductSelects();
       renderHero();
       renderProducts();
+      renderReviewsList();
       renderAdminProducts();
       updateDashboardOverview();
     };
@@ -2001,6 +2212,7 @@
       this.reset();
       populateReviewProductSelects();
       renderProducts();
+      renderReviewsList();
       renderAdminProducts();
       updateDashboardOverview();
       alert('নতুন পণ্য যোগ হয়েছে!');
