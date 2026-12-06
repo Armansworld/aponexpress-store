@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f3f6fa;
       --surface: #ffffff;
       --surface-soft: #eef2f7;
       --text: #0f172a;
@@ -23,7 +23,7 @@
       --success: #15803d;
       --danger: #b91c1c;
       --shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
-      --shadow-hover: 0 20px 44px rgba(15, 23, 42, 0.12);
+      --shadow-hover: 0 22px 46px rgba(15, 23, 42, 0.13);
       --radius: 18px;
     }
 
@@ -39,9 +39,9 @@
 
     body {
       font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top right, #e6fffa 0%, var(--bg) 42%, #fff7ed 100%);
+      background: radial-gradient(circle at 12% 8%, #e0f2fe 0%, var(--bg) 42%, #ffedd5 100%);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
     }
 
@@ -81,14 +81,14 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       color: var(--primary-dark);
     }
 
     .brand-badge {
       width: 38px;
       height: 38px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--primary), #0d9488);
       color: #fff;
       display: grid;
@@ -223,13 +223,13 @@
     }
 
     .hero-card {
-      background: linear-gradient(135deg, #0f172a 0%, #115e59 60%, #0f766e 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 58%, #0f766e 100%);
       color: #fff;
       border-radius: 24px;
-      padding: 30px;
+      padding: 32px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 26px;
+      gap: 28px;
       align-items: center;
       box-shadow: var(--shadow-hover);
       position: relative;
@@ -362,7 +362,7 @@
 
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
       gap: 22px;
     }
 
@@ -412,7 +412,6 @@
       font-weight: 700;
       padding: 4px 11px;
       border-radius: 999px;
-      backdrop-filter: blur(4px);
     }
 
     .discount-pill {
@@ -446,7 +445,7 @@
       font-size: 0.88rem;
       color: var(--star);
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -464,7 +463,7 @@
       font-weight: 700;
       background: #f0fdfa;
       border: 1px solid #ccfbf1;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -476,6 +475,22 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .spec-mini-list {
+      list-style: none;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .spec-mini-list li::before {
+      content: "✓ ";
+      color: var(--primary);
+      font-weight: 800;
     }
 
     .color-row {
@@ -539,6 +554,24 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .qv-specs-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .qv-specs-box h4 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .qv-specs-box ul {
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--text);
     }
 
     .order-box {
@@ -1216,6 +1249,10 @@
                 <input type="text" id="newProdColor2Img" placeholder="./item2.jpg বা https://..." />
               </div>
               <div class="form-group full">
+                <label>মূল বৈশিষ্ট্য / হাইলাইট (প্রতি লাইনে একটি করে লিখুন)</label>
+                <textarea id="newProdHighlights" rows="2" placeholder="শক্তপোক্ত বিল্ড কোয়ালিটি&#10;সহজ ব্যবহারযোগ্য"></textarea>
+              </div>
+              <div class="form-group full">
                 <label>বিস্তারিত বিবরণ</label>
                 <textarea id="newProdDesc" rows="2"></textarea>
               </div>
@@ -1322,12 +1359,12 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v12',
-      orders: 'aponexpress_orders_v12',
-      settings: 'aponexpress_settings_v12',
-      visitors: 'aponexpress_visitors_v12',
-      cart: 'aponexpress_cart_v12',
-      reviews: 'aponexpress_reviews_v12',
+      products: 'aponexpress_products_v13',
+      orders: 'aponexpress_orders_v13',
+      settings: 'aponexpress_settings_v13',
+      visitors: 'aponexpress_visitors_v13',
+      cart: 'aponexpress_cart_v13',
+      reviews: 'aponexpress_reviews_v13',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1344,6 +1381,11 @@
         category: 'bestseller',
         badge: 'বেস্টসেলার • ৪৯৯ টাকা',
         description: 'রাউটার নিরাপদে দেয়ালে রাখার শক্তপোক্ত ও স্টাইলিশ স্ট্যান্ড। তার গোছানো রাখে এবং ঘর বা অফিসকে পরিপাটি করে।',
+        highlights: [
+          'দেয়ালে সহজে মাউন্ট করার উপযোগী ডিজাইন',
+          'রাউটার ও অ্যাডাপ্টারের তার গোছানো রাখে',
+          'কালো ও সাদা—দুইটি আধুনিক রঙে উপলব্ধ'
+        ],
         variants: [
           { label: 'কালো (Black)', hex: '#1e293b', image: './Black%20Stand.jpg' },
           { label: 'সাদা (White)', hex: '#f8fafc', image: './White%20Stand.jpg' }
@@ -1357,6 +1399,11 @@
         category: 'new',
         badge: 'নতুন পণ্য',
         description: 'ঘর বা দোকান নিরাপদ রাখতে স্মার্ট ওয়াইফাই ক্যামেরা। মোবাইল থেকেই সহজে লাইভ দেখা ও নিয়ন্ত্রণ করা যায়।',
+        highlights: [
+          'স্মার্টফোন থেকে সরাসরি লাইভ মনিটরিং',
+          'বাড়ি, দোকান বা অফিস নিরাপত্তায় আদর্শ',
+          'সহজ সেটআপ ও নির্ভরযোগ্য সংযোগ'
+        ],
         variants: [
           { label: 'স্ট্যান্ডার্ড (Standard)', hex: '#0f766e', image: './Wife%20Camera.jpg' }
         ]
@@ -1737,7 +1784,8 @@
         const catMatch = currentFilter === 'all' || (prod.category || 'new') === currentFilter;
         const textMatch = !query ||
           (prod.name || '').toLowerCase().includes(query) ||
-          (prod.description || '').toLowerCase().includes(query);
+          (prod.description || '').toLowerCase().includes(query) ||
+          (prod.highlights || []).some(h => h.toLowerCase().includes(query));
         return catMatch && textMatch;
       });
 
@@ -1751,6 +1799,7 @@
         const currentVar = prod.variants[vIdx] || prod.variants[0] || { label: 'ডিফল্ট', image: FALLBACK_IMG };
         const ratingInfo = getProductRatingInfo(prod.id);
         const discPct = calcDiscountPercent(prod.price, prod.oldPrice);
+        const topHighlights = (prod.highlights || []).slice(0, 2);
 
         const chipsHtml = (prod.variants || []).map((v, idx) => `
           <button type="button" class="color-chip ${idx === vIdx ? 'active' : ''}" onclick="changeCardVariant('${prod.id}', ${idx})">
@@ -1758,6 +1807,10 @@
             <span>${v.label}</span>
           </button>
         `).join('');
+
+        const highlightsHtml = topHighlights.length
+          ? `<ul class="spec-mini-list">${topHighlights.map(h => `<li>${h}</li>`).join('')}</ul>`
+          : '';
 
         const card = document.createElement('article');
         card.className = 'product-card';
@@ -1775,6 +1828,7 @@
                 <button type="button" class="quick-view-link" onclick="openQuickView('${prod.id}')">বিস্তারিত</button>
               </div>
               <p class="product-desc">${prod.description || ''}</p>
+              ${highlightsHtml}
               <div class="color-row">${chipsHtml}</div>
             </div>
             <div class="price-action">
@@ -1805,6 +1859,7 @@
       const vIdx = activeVariantIndex[prod.id] || 0;
       const v = prod.variants[vIdx] || prod.variants[0] || { label: 'স্ট্যান্ডার্ড', image: FALLBACK_IMG };
       const ratingInfo = getProductRatingInfo(prod.id);
+      const listItems = (prod.highlights || []).filter(Boolean);
 
       document.getElementById('qvTitle').textContent = prod.name;
       document.getElementById('qvBody').innerHTML = `
@@ -1817,7 +1872,13 @@
             </div>
             <div style="color:var(--star); font-weight:700;">★ ${ratingInfo.avg} (${ratingInfo.count} রিভিউ)</div>
           </div>
-          <p style="color:var(--muted);">${prod.description || 'বিস্তারিত তথ্য শীঘ্রই যুক্ত হবে।'}</p>
+          <p style="color:var(--text);">${prod.description || 'বিস্তারিত তথ্য শীঘ্রই যুক্ত হবে।'}</p>
+          ${listItems.length ? `
+            <div class="qv-specs-box">
+              <h4>মূল বৈশিষ্ট্য ও তথ্য</h4>
+              <ul>${listItems.map(item => `<li>${item}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="closeQuickView(); addToCart('${prod.id}', ${vIdx}, false)">+ কার্টে যোগ করুন</button>
             <button type="button" class="btn btn-accent" onclick="closeQuickView(); addToCart('${prod.id}', ${vIdx}, true)">এখনই অর্ডার করুন</button>
@@ -2097,6 +2158,7 @@
       products.forEach((p, idx) => {
         const v1 = p.variants[0] || { label: 'কালার ১', image: '' };
         const v2 = p.variants[1] || { label: 'কালার ২', image: '' };
+        const highlightsText = (p.highlights || []).join('\n');
 
         const box = document.createElement('div');
         box.className = 'admin-card';
@@ -2111,8 +2173,12 @@
               <input type="text" id="editName_${idx}" value="${p.name}" />
             </div>
             <div class="form-group">
-              <label>মূল্য (৳)</label>
+              <label>বর্তমান মূল্য (৳)</label>
               <input type="number" id="editPrice_${idx}" value="${p.price}" />
+            </div>
+            <div class="form-group">
+              <label>পূর্বের দাম (ডিসকাউন্ট হিসাবের জন্য)</label>
+              <input type="number" id="editOldPrice_${idx}" value="${p.oldPrice || 0}" />
             </div>
             <div class="form-group">
               <label>ব্যাজ</label>
@@ -2134,6 +2200,10 @@
               <input type="text" id="editImg2_${idx}" value="${v2.image || ''}" />
             </div>
             <div class="form-group full">
+              <label>মূল বৈশিষ্ট্য / হাইলাইট (প্রতি লাইনে একটি করে লিখুন)</label>
+              <textarea id="editHighlights_${idx}" rows="3" placeholder="প্রতি লাইনে একটি বৈশিষ্ট্য লিখুন">${highlightsText}</textarea>
+            </div>
+            <div class="form-group full">
               <label>পণ্যের বিস্তারিত তথ্য / বিবরণ</label>
               <textarea id="editDesc_${idx}" rows="2">${p.description || ''}</textarea>
             </div>
@@ -2150,8 +2220,13 @@
       const prod = products[idx];
       prod.name = document.getElementById(`editName_${idx}`).value.trim() || prod.name;
       prod.price = Number(document.getElementById(`editPrice_${idx}`).value || prod.price);
+      prod.oldPrice = Number(document.getElementById(`editOldPrice_${idx}`).value || 0);
       prod.badge = document.getElementById(`editBadge_${idx}`).value.trim() || prod.badge;
       prod.category = document.getElementById(`editCategory_${idx}`).value;
+      prod.highlights = document.getElementById(`editHighlights_${idx}`).value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
       prod.description = document.getElementById(`editDesc_${idx}`).value.trim();
       if (prod.variants[0]) prod.variants[0].image = document.getElementById(`editImg1_${idx}`).value.trim();
       if (prod.variants[1]) prod.variants[1].image = document.getElementById(`editImg2_${idx}`).value.trim();
@@ -2162,7 +2237,7 @@
       renderReviewsList();
       renderAdminProducts();
       updateDashboardOverview();
-      alert('পণ্যের তথ্য সেভ হয়েছে!');
+      alert('পণ্যের বিস্তারিত তথ্য সেভ হয়েছে!');
     };
 
     window.deleteProduct = function(idx) {
@@ -2188,6 +2263,10 @@
       const c1Img = document.getElementById('newProdColor1Img').value.trim();
       const c2Name = document.getElementById('newProdColor2Name').value.trim();
       const c2Img = document.getElementById('newProdColor2Img').value.trim();
+      const highlights = document.getElementById('newProdHighlights').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
       const desc = document.getElementById('newProdDesc').value.trim();
 
       const variants = [{ label: c1Name, hex: '#1e293b', image: c1Img }];
@@ -2202,6 +2281,7 @@
         oldPrice,
         category,
         badge,
+        highlights,
         description: desc,
         variants
       };
