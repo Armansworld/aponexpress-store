@@ -850,7 +850,7 @@
       <div class="modal-head">
         <div>
           <h3>Owner Admin Panel — AponExpress.com</h3>
-          <small style="color:var(--muted);" id="adminStatusLabel">অ্যাডমিন প্যানেল</small>
+          <small style="color:var(--muted);" id="adminStatusLabel">নিরাপদ ওনার লগইন</small>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
           <button type="button" id="adminLogoutBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="logoutAdmin()">লগআউট</button>
@@ -862,10 +862,10 @@
         <form id="adminLoginForm" style="display:flex; flex-direction:column; gap:12px;">
           <div class="form-group">
             <label for="adminPassInput">ওনার লগইন পাসওয়ার্ড দিন</label>
-            <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন" required />
+            <input type="password" id="adminPassInput" placeholder="শক্তিশালী পাসওয়ার্ড লিখুন" required />
           </div>
-          <button type="submit" class="btn btn-primary">লগইন করুন</button>
-          <p id="adminLoginError" style="color:var(--danger); font-size:0.9rem; display:none;">ভুল পাসওয়ার্ড!</p>
+          <button type="submit" id="adminLoginBtn" class="btn btn-primary">লগইন করুন</button>
+          <p id="adminLoginError" style="color:var(--danger); font-size:0.9rem; display:none;"></p>
         </form>
       </div>
 
@@ -894,7 +894,7 @@
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddProduct', this)">+ নতুন পণ্য যোগ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabOrders', this)">অর্ডার (<span id="orderCountBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabVisitors', this)">ভিজিটর হিসাব (<span id="visitorCountBadge">0</span>)</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">সেটিংস</button>
+          <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">নিরাপত্তা ও সেটিংস</button>
         </div>
 
         <div id="tabProducts" class="admin-section active">
@@ -1020,7 +1020,7 @@
 
         <div id="tabSettings" class="admin-section">
           <div class="admin-card">
-            <h4 style="margin-bottom:12px;">ডেলিভারি চার্জ ও পাসওয়ার্ড</h4>
+            <h4 style="margin-bottom:12px;">ডেলিভারি চার্জ ও নতুন শক্তিশালী পাসওয়ার্ড সেট করুন</h4>
             <form id="settingsForm" class="form-grid">
               <div class="form-group">
                 <label>ঢাকার ভিতরে ডেলিভারি চার্জ (৳)</label>
@@ -1031,8 +1031,8 @@
                 <input type="number" id="setDeliveryOutside" min="0" required />
               </div>
               <div class="form-group full">
-                <label>নতুন ওনার পাসওয়ার্ড</label>
-                <input type="text" id="setNewPass" placeholder="খালি রাখলে আগেরটি থাকবে" />
+                <label>নতুন ওনার পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর দিলে ভালো)</label>
+                <input type="text" id="setNewPass" placeholder="যেমন: Apon@2026#Safe (খালি রাখলে আগেরটি থাকবে)" />
               </div>
               <div class="form-group full" style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
@@ -1047,11 +1047,11 @@
 
   <script>
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v9',
-      orders: 'aponexpress_orders_v9',
-      settings: 'aponexpress_settings_v9',
-      visitors: 'aponexpress_visitors_v9',
-      cart: 'aponexpress_cart_v9',
+      products: 'aponexpress_products_v10',
+      orders: 'aponexpress_orders_v10',
+      settings: 'aponexpress_settings_v10',
+      visitors: 'aponexpress_visitors_v10',
+      cart: 'aponexpress_cart_v10',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1087,11 +1087,22 @@
       }
     ];
 
+    // SHA-256 hash of "1234"
+    const DEFAULT_PASS_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+
     const DEFAULT_SETTINGS = {
       deliveryInside: 70,
       deliveryOutside: 120,
-      ownerPass: '1234'
+      ownerPassHash: DEFAULT_PASS_HASH
     };
+
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
 
     function loadData(key, fallback) {
       try {
@@ -1111,9 +1122,16 @@
     let products = loadData(STORAGE_KEYS.products, DEFAULT_PRODUCTS);
     let orders = loadData(STORAGE_KEYS.orders, []);
     let settings = loadData(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    if (!settings.ownerPassHash) {
+      settings.ownerPassHash = DEFAULT_PASS_HASH;
+    }
     let visitors = loadData(STORAGE_KEYS.visitors, []);
     let cart = loadData(STORAGE_KEYS.cart, []);
     let currentFilter = 'all';
+
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    let lockoutTimer = null;
 
     function showToast(text) {
       const toast = document.getElementById('toastMsg');
@@ -1454,6 +1472,40 @@
       updateDashboardOverview();
     });
 
+    function syncLockoutState() {
+      const now = Date.now();
+      const errEl = document.getElementById('adminLoginError');
+      const btnEl = document.getElementById('adminLoginBtn');
+      const inputEl = document.getElementById('adminPassInput');
+
+      if (lockoutUntil > now) {
+        const remainingSec = Math.ceil((lockoutUntil - now) / 1000);
+        btnEl.disabled = true;
+        inputEl.disabled = true;
+        errEl.style.display = 'block';
+        errEl.textContent = `বারবার ভুল পাসওয়ার্ড দেওয়ায় ${remainingSec} সেকেন্ড অপেক্ষা করুন।`;
+      } else {
+        btnEl.disabled = false;
+        inputEl.disabled = false;
+        if (errEl.textContent.includes('অপেক্ষা করুন')) {
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+        }
+      }
+    }
+
+    function startLockoutCountdown() {
+      clearInterval(lockoutTimer);
+      syncLockoutState();
+      lockoutTimer = setInterval(() => {
+        if (Date.now() >= lockoutUntil) {
+          clearInterval(lockoutTimer);
+          failedAttempts = 0;
+        }
+        syncLockoutState();
+      }, 1000);
+    }
+
     window.openAdminModal = function() {
       document.getElementById('adminModal').classList.add('open');
       if (sessionStorage.getItem(STORAGE_KEYS.adminAuth) === 'true') {
@@ -1465,7 +1517,6 @@
 
     window.closeAdminModal = function() {
       document.getElementById('adminModal').classList.remove('open');
-      document.getElementById('adminLoginError').style.display = 'none';
     };
 
     window.logoutAdmin = function() {
@@ -1479,17 +1530,36 @@
       document.getElementById('adminLogoutBtn').style.display = 'none';
       document.getElementById('adminStatusLabel').textContent = 'লগইন প্রয়োজন';
       document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminLoginError').style.display = 'none';
+      syncLockoutState();
     }
 
-    document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+    document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      if (document.getElementById('adminPassInput').value === settings.ownerPass) {
+      if (Date.now() < lockoutUntil) {
+        syncLockoutState();
+        return;
+      }
+
+      const rawPass = document.getElementById('adminPassInput').value;
+      const enteredHash = await sha256Hex(rawPass);
+      const errEl = document.getElementById('adminLoginError');
+
+      if (enteredHash === settings.ownerPassHash) {
+        failedAttempts = 0;
+        lockoutUntil = 0;
+        errEl.style.display = 'none';
         sessionStorage.setItem(STORAGE_KEYS.adminAuth, 'true');
         this.reset();
         showAdminDashboard();
       } else {
-        document.getElementById('adminLoginError').style.display = 'block';
+        failedAttempts += 1;
+        errEl.style.display = 'block';
+        if (failedAttempts >= 3) {
+          lockoutUntil = Date.now() + 30000;
+          startLockoutCountdown();
+        } else {
+          errEl.textContent = `ভুল পাসওয়ার্ড! (বাকি চেষ্টা: ${3 - failedAttempts} বার)`;
+        }
       }
     });
 
@@ -1497,7 +1567,7 @@
       document.getElementById('adminLoginBox').style.display = 'none';
       document.getElementById('adminDashboard').style.display = 'block';
       document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
-      document.getElementById('adminStatusLabel').textContent = 'ওনার হিসেবে লগইন করা আছে';
+      document.getElementById('adminStatusLabel').textContent = 'ওনার হিসেবে সুরক্ষিত সেশনে লগইন করা আছে';
       document.getElementById('setDeliveryInside').value = settings.deliveryInside;
       document.getElementById('setDeliveryOutside').value = settings.deliveryOutside;
       renderAdminProducts();
@@ -1668,16 +1738,18 @@
       updateDashboardOverview();
     };
 
-    document.getElementById('settingsForm').addEventListener('submit', function(e) {
+    document.getElementById('settingsForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       settings.deliveryInside = Number(document.getElementById('setDeliveryInside').value);
       settings.deliveryOutside = Number(document.getElementById('setDeliveryOutside').value);
       const newPass = document.getElementById('setNewPass').value.trim();
-      if (newPass) settings.ownerPass = newPass;
+      if (newPass) {
+        settings.ownerPassHash = await sha256Hex(newPass);
+      }
       saveData(STORAGE_KEYS.settings, settings);
       document.getElementById('setNewPass').value = '';
       renderCartAndSummary();
-      alert('সেটিংস সেভ হয়েছে!');
+      alert('নিরাপত্তা ও সেটিংস সেভ হয়েছে!');
     });
 
     window.resetDemoData = function() {
