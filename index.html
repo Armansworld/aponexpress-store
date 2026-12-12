@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AponExpress.com | প্রিমিয়াম অনলাইন শপ</title>
+  <title>AponExpress.com — স্মার্ট পণ্য ও বিশ্বস্ত অনলাইন শপ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -174,6 +174,11 @@
 
     .btn:active {
       transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -847,6 +852,42 @@
       margin-bottom: 14px;
     }
 
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .cloud-badge.offline {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .hash-backup-box {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+
+    .hash-code-line {
+      word-break: break-all;
+      font-family: monospace;
+      background: var(--surface-soft);
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin: 6px 0;
+      color: var(--primary-dark);
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1086,7 +1127,7 @@
             </div>
 
             <div class="form-group full">
-              <button type="submit" class="btn btn-primary" style="padding: 13px 20px; font-size: 1.05rem;">
+              <button type="submit" id="confirmOrderBtn" class="btn btn-primary" style="padding: 13px 20px; font-size: 1.05rem;">
                 সব আইটেমসহ অর্ডার কনফার্ম করুন
               </button>
               <div id="orderSuccessMsg" class="alert-success"></div>
@@ -1193,15 +1234,48 @@
         </div>
 
         <div class="admin-tabs">
-          <button type="button" class="tab-btn active" onclick="switchAdminTab('tabProducts', this)">পণ্য ম্যানেজ</button>
+          <button type="button" class="tab-btn active" onclick="switchAdminTab('tabOrders', this)">সবার অর্ডার (<span id="orderCountBadge">0</span>)</button>
+          <button type="button" class="tab-btn" onclick="switchAdminTab('tabProducts', this)">পণ্য ম্যানেজ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabAddProduct', this)">+ নতুন পণ্য যোগ</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabReviews', this)">রিভিউ ও রিপ্লাই (<span id="adminReviewBadge">0</span>)</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('tabOrders', this)">অর্ডার (<span id="orderCountBadge">0</span>)</button>
           <button type="button" class="tab-btn" onclick="switchAdminTab('tabVisitors', this)">ভিজিটর হিসাব (<span id="visitorCountBadge">0</span>)</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">নিরাপত্তা ও সেটিংস</button>
+          <button type="button" class="tab-btn" onclick="switchAdminTab('tabSettings', this)">ক্লাউড সিঙ্ক ও পাসওয়ার্ড</button>
         </div>
 
-        <div id="tabProducts" class="admin-section active">
+        <div id="tabOrders" class="admin-section active">
+          <div class="admin-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <strong>সকল ক্রেতার অর্ডার তালিকা</strong>
+                <div style="margin-top:4px;"><span id="cloudSyncStatusBadge" class="cloud-badge offline">লোকাল মোড (ক্লাউড URL যুক্ত করুন)</span></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="syncCloudOrders(true)">🔄 ক্লাউড অর্ডার রিফ্রেশ</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportOrdersCSV()">📥 CSV ডাউনলোড</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>আইডি</th>
+                    <th>তারিখ</th>
+                    <th>কাস্টমার</th>
+                    <th>ফোন</th>
+                    <th>কার্ট আইটেমসমূহ</th>
+                    <th>ঠিকানা</th>
+                    <th>মোট বিল</th>
+                    <th>স্ট্যাটাস</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabProducts" class="admin-section">
           <div id="adminProductList"></div>
         </div>
 
@@ -1267,26 +1341,6 @@
           <div id="adminReviewsList"></div>
         </div>
 
-        <div id="tabOrders" class="admin-section">
-          <div class="admin-card table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>আইডি</th>
-                  <th>কাস্টমার</th>
-                  <th>ফোন</th>
-                  <th>কার্ট আইটেমসমূহ</th>
-                  <th>ঠিকানা</th>
-                  <th>মোট বিল</th>
-                  <th>স্ট্যাটাস</th>
-                  <th>অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody id="ordersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-
         <div id="tabVisitors" class="admin-section">
           <div class="admin-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -1332,8 +1386,20 @@
 
         <div id="tabSettings" class="admin-section">
           <div class="admin-card">
-            <h4 style="margin-bottom:12px;">ডেলিভারি চার্জ ও নতুন শক্তিশালী পাসওয়ার্ড সেট করুন</h4>
+            <h4 style="margin-bottom:12px;">সবার অর্ডার রিসিভ সেটআপ (Google Sheet + Telegram) ও পাসওয়ার্ড</h4>
             <form id="settingsForm" class="form-grid">
+              <div class="form-group full">
+                <label>Google Apps Script Web App URL (সব ক্রেতার অর্ডার পেতে এটি দিন)</label>
+                <input type="url" id="setCloudScriptUrl" placeholder="https://script.google.com/macros/s/..../exec" />
+              </div>
+              <div class="form-group">
+                <label>Telegram Bot Token (ঐচ্ছিক - তাৎক্ষণিক মেসেজের জন্য)</label>
+                <input type="text" id="setTgBotToken" placeholder="123456789:ABCdefGHI..." />
+              </div>
+              <div class="form-group">
+                <label>Telegram Chat ID (ঐচ্ছিক)</label>
+                <input type="text" id="setTgChatId" placeholder="987654321" />
+              </div>
               <div class="form-group">
                 <label>ঢাকার ভিতরে ডেলিভারি চার্জ (৳)</label>
                 <input type="number" id="setDeliveryInside" min="0" required />
@@ -1343,14 +1409,21 @@
                 <input type="number" id="setDeliveryOutside" min="0" required />
               </div>
               <div class="form-group full">
-                <label>নতুন ওনার পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর দিলে ভালো)</label>
+                <label>নতুন ওনার পাসওয়ার্ড (সেভ করলে ব্রাউজারে স্থায়ী থাকবে)</label>
                 <input type="text" id="setNewPass" placeholder="যেমন: Apon@2026#Safe (খালি রাখলে আগেরটি থাকবে)" />
               </div>
               <div class="form-group full" style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
-                <button type="button" class="btn btn-outline" onclick="resetDemoData()">ডিফল্ট রিসেট</button>
+                <button type="submit" class="btn btn-primary">সেটিংস ও ক্লাউড সংযোগ সেভ করুন</button>
+                <button type="button" class="btn btn-outline" onclick="resetDemoData()">শুধু পণ্য/অর্ডার রিসেট</button>
               </div>
             </form>
+
+            <div class="hash-backup-box">
+              <strong>সব মোবাইল ও কম্পিউটারে স্থায়ী করতে চান?</strong>
+              <p style="color:var(--muted); margin-top:4px;">সব ডিভাইস থেকে ক্রেতাদের অর্ডার স্বয়ংক্রিয়ভাবে রিসিভ করতে আপনার কপি করা Google Apps Script URL-টি <code>index.html</code> কোডের <code>DEFAULT_CLOUD_SCRIPT_URL</code>-এ এবং পাসওয়ার্ড হ্যাশটি <code>DEFAULT_PASS_HASH</code>-এ বসিয়ে GitHub-এ Commit করুন:</p>
+              <div id="currentPassHashDisplay" class="hash-code-line"></div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyCurrentPassHash()">হ্যাশ কপি করুন</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1358,13 +1431,18 @@
   </div>
 
   <script>
+    // সব ক্রেতার অর্ডার পেতে আপনার Google Apps Script Web App URL নিচের কোটেশনের ভেতরে বসিয়ে GitHub-এ Commit করুন:
+    const DEFAULT_CLOUD_SCRIPT_URL = '';
+
+    const PERMANENT_PASS_KEY = 'aponexpress_owner_pass_hash_permanent';
+
     const STORAGE_KEYS = {
-      products: 'aponexpress_products_v13',
-      orders: 'aponexpress_orders_v13',
-      settings: 'aponexpress_settings_v13',
-      visitors: 'aponexpress_visitors_v13',
-      cart: 'aponexpress_cart_v13',
-      reviews: 'aponexpress_reviews_v13',
+      products: 'aponexpress_products_v15',
+      orders: 'aponexpress_orders_v15',
+      settings: 'aponexpress_settings_v15',
+      visitors: 'aponexpress_visitors_v15',
+      cart: 'aponexpress_cart_v15',
+      reviews: 'aponexpress_reviews_v15',
       adminAuth: 'aponexpress_owner_logged_in'
     };
 
@@ -1428,7 +1506,9 @@
     const DEFAULT_SETTINGS = {
       deliveryInside: 70,
       deliveryOutside: 120,
-      ownerPassHash: DEFAULT_PASS_HASH
+      cloudScriptUrl: DEFAULT_CLOUD_SCRIPT_URL,
+      tgBotToken: '',
+      tgChatId: ''
     };
 
     async function sha256Hex(text) {
@@ -1454,11 +1534,42 @@
       } catch (e) {}
     }
 
+    function getActiveOwnerPassHash() {
+      try {
+        const savedPermanent = localStorage.getItem(PERMANENT_PASS_KEY);
+        if (savedPermanent && savedPermanent.length === 64) {
+          return savedPermanent;
+        }
+        const legacyKeys = [
+          'aponexpress_settings_v14',
+          'aponexpress_settings_v13',
+          'aponexpress_settings_v12'
+        ];
+        for (const k of legacyKeys) {
+          const oldRaw = localStorage.getItem(k);
+          if (oldRaw) {
+            const parsed = JSON.parse(oldRaw);
+            if (parsed && parsed.ownerPassHash && parsed.ownerPassHash.length === 64) {
+              localStorage.setItem(PERMANENT_PASS_KEY, parsed.ownerPassHash);
+              return parsed.ownerPassHash;
+            }
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_PASS_HASH;
+    }
+
+    function setActiveOwnerPassHash(newHash) {
+      try {
+        localStorage.setItem(PERMANENT_PASS_KEY, newHash);
+      } catch (e) {}
+    }
+
     let products = loadData(STORAGE_KEYS.products, DEFAULT_PRODUCTS);
     let orders = loadData(STORAGE_KEYS.orders, []);
-    let settings = loadData(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-    if (!settings.ownerPassHash) {
-      settings.ownerPassHash = DEFAULT_PASS_HASH;
+    let settings = Object.assign({}, DEFAULT_SETTINGS, loadData(STORAGE_KEYS.settings, {}));
+    if (!settings.cloudScriptUrl && DEFAULT_CLOUD_SCRIPT_URL) {
+      settings.cloudScriptUrl = DEFAULT_CLOUD_SCRIPT_URL;
     }
     let visitors = loadData(STORAGE_KEYS.visitors, []);
     let cart = loadData(STORAGE_KEYS.cart, []);
@@ -1469,6 +1580,10 @@
     let lockoutUntil = 0;
     let lockoutTimer = null;
 
+    function getActiveCloudUrl() {
+      return (settings.cloudScriptUrl || DEFAULT_CLOUD_SCRIPT_URL || '').trim();
+    }
+
     function showToast(text) {
       const toast = document.getElementById('toastMsg');
       toast.textContent = text;
@@ -1476,8 +1591,120 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.style.display = 'none';
-      }, 2200);
+      }, 2400);
     }
+
+    async function sendOrderToCloud(orderObj) {
+      const scriptUrl = getActiveCloudUrl();
+      if (scriptUrl) {
+        try {
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(orderObj)
+          });
+        } catch (err) {}
+      }
+
+      if (settings.tgBotToken && settings.tgChatId) {
+        const msgText =
+          `🛒 নতুন অর্ডার — AponExpress.com\n` +
+          `🆔 আইডি: ${orderObj.id}\n` +
+          `👤 নাম: ${orderObj.customerName}\n` +
+          `📞 ফোন: ${orderObj.phone}\n` +
+          `📦 পণ্য: ${orderObj.itemsSummary}\n` +
+          `📍 ঠিকানা: ${orderObj.address} (${orderObj.zone})\n` +
+          `💰 সর্বমোট বিল: ৳${orderObj.total}`;
+        try {
+          await fetch(`https://api.telegram.org/bot${settings.tgBotToken.trim()}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: settings.tgChatId.trim(),
+              text: msgText
+            })
+          });
+        } catch (err) {}
+      }
+    }
+
+    window.syncCloudOrders = async function(notifyUser = false) {
+      const scriptUrl = getActiveCloudUrl();
+      const badge = document.getElementById('cloudSyncStatusBadge');
+
+      if (!scriptUrl) {
+        if (badge) {
+          badge.className = 'cloud-badge offline';
+          badge.textContent = 'লোকাল মোড (ক্লাউড URL যুক্ত করুন)';
+        }
+        return;
+      }
+
+      if (badge) {
+        badge.className = 'cloud-badge';
+        badge.textContent = 'ক্লাউড সিঙ্ক হচ্ছে...';
+      }
+
+      try {
+        const res = await fetch(scriptUrl + '?t=' + Date.now());
+        const json = await res.json();
+        if (json && Array.isArray(json.orders)) {
+          const map = new Map();
+          json.orders.forEach(o => {
+            if (o && o.id) map.set(o.id, o);
+          });
+          orders.forEach(localOrd => {
+            if (localOrd && localOrd.id && !map.has(localOrd.id)) {
+              map.set(localOrd.id, localOrd);
+            }
+          });
+          orders = Array.from(map.values());
+          saveData(STORAGE_KEYS.orders, orders);
+          renderAdminOrders();
+          updateDashboardOverview();
+          if (badge) {
+            badge.className = 'cloud-badge';
+            badge.textContent = '✔ ক্লাউড লাইভ সিঙ্ক যুক্ত';
+          }
+          if (notifyUser) showToast('সব ক্রেতার অর্ডার আপডেট হয়েছে!');
+        }
+      } catch (err) {
+        if (badge) {
+          badge.className = 'cloud-badge offline';
+          badge.textContent = 'ক্লাউড সংযোগ চেক করুন';
+        }
+        if (notifyUser) showToast('ক্লাউড থেকে ডাটা আনতে সমস্যা হয়েছে');
+      }
+    };
+
+    window.exportOrdersCSV = function() {
+      if (!orders.length) {
+        alert('ডাউনলোড করার মতো কোনো অর্ডার নেই।');
+        return;
+      }
+      const headers = ['Order ID', 'Date', 'Customer Name', 'Phone', 'Items', 'Address', 'Zone', 'Total', 'Status'];
+      const lines = [headers.join(',')];
+      orders.forEach(o => {
+        const row = [
+          o.id,
+          o.dateText || '',
+          o.customerName,
+          o.phone,
+          o.itemsSummary || '',
+          o.address,
+          o.zone,
+          o.total,
+          o.status
+        ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
+        lines.push(row.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `aponexpress-orders-${getTodayDateKey()}.csv`;
+      link.click();
+    };
 
     function getTodayDateKey() {
       return new Date().toISOString().slice(0, 10);
@@ -1989,12 +2216,16 @@
 
     document.getElementById('deliveryZone').addEventListener('change', renderCartAndSummary);
 
-    document.getElementById('orderForm').addEventListener('submit', function(e) {
+    document.getElementById('orderForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       if (!cart.length) {
         alert('দয়া করে আগে কার্টে অন্তত একটি পণ্য যোগ করুন।');
         return;
       }
+
+      const submitBtn = document.getElementById('confirmOrderBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'অর্ডার প্রসেস হচ্ছে...';
 
       const name = document.getElementById('customerName').value.trim();
       const phone = document.getElementById('customerPhone').value.trim();
@@ -2009,6 +2240,7 @@
 
       const newOrder = {
         id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        dateText: new Date().toLocaleString('bn-BD'),
         customerName: name,
         phone,
         itemsSummary: itemsSummaryText,
@@ -2022,6 +2254,8 @@
       orders.unshift(newOrder);
       saveData(STORAGE_KEYS.orders, orders);
 
+      await sendOrderToCloud(newOrder);
+
       cart = [];
       saveData(STORAGE_KEYS.cart, cart);
       renderCartAndSummary();
@@ -2031,6 +2265,8 @@
       msgEl.textContent = `ধন্যবাদ ${name}! আপনার কার্ট অর্ডার (${newOrder.id}) গ্রহণ করা হয়েছে। সর্বমোট বিল: ${formatTk(total)}।`;
 
       this.reset();
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'সব আইটেমসহ অর্ডার কনফার্ম করুন';
       renderAdminOrders();
       updateDashboardOverview();
     });
@@ -2105,9 +2341,10 @@
 
       const rawPass = document.getElementById('adminPassInput').value;
       const enteredHash = await sha256Hex(rawPass);
+      const activeHash = getActiveOwnerPassHash();
       const errEl = document.getElementById('adminLoginError');
 
-      if (enteredHash === settings.ownerPassHash) {
+      if (enteredHash === activeHash) {
         failedAttempts = 0;
         lockoutUntil = 0;
         errEl.style.display = 'none';
@@ -2126,18 +2363,41 @@
       }
     });
 
+    function refreshPassHashDisplay() {
+      const el = document.getElementById('currentPassHashDisplay');
+      if (el) {
+        el.textContent = getActiveOwnerPassHash();
+      }
+    }
+
+    window.copyCurrentPassHash = function() {
+      const hashText = getActiveOwnerPassHash();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hashText).then(() => {
+          showToast('পাসওয়ার্ড হ্যাশ কপি হয়েছে!');
+        });
+      } else {
+        prompt('নিচের হ্যাশটি কপি করুন:', hashText);
+      }
+    };
+
     function showAdminDashboard() {
       document.getElementById('adminLoginBox').style.display = 'none';
       document.getElementById('adminDashboard').style.display = 'block';
       document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
       document.getElementById('adminStatusLabel').textContent = 'ওনার হিসেবে সুরক্ষিত সেশনে লগইন করা আছে';
+      document.getElementById('setCloudScriptUrl').value = getActiveCloudUrl();
+      document.getElementById('setTgBotToken').value = settings.tgBotToken || '';
+      document.getElementById('setTgChatId').value = settings.tgChatId || '';
       document.getElementById('setDeliveryInside').value = settings.deliveryInside;
       document.getElementById('setDeliveryOutside').value = settings.deliveryOutside;
+      refreshPassHashDisplay();
       renderAdminProducts();
       renderAdminReviews();
       renderAdminOrders();
       renderVisitorStats();
       updateDashboardOverview();
+      syncCloudOrders(false);
     }
 
     window.switchAdminTab = function(tabId, btnEl) {
@@ -2146,8 +2406,12 @@
       btnEl.classList.add('active');
       document.getElementById(tabId).classList.add('active');
       if (tabId === 'tabVisitors') renderVisitorStats();
-      if (tabId === 'tabOrders') renderAdminOrders();
+      if (tabId === 'tabOrders') {
+        renderAdminOrders();
+        syncCloudOrders(false);
+      }
       if (tabId === 'tabReviews') renderAdminReviews();
+      if (tabId === 'tabSettings') refreshPassHashDisplay();
       updateDashboardOverview();
     };
 
@@ -2304,7 +2568,7 @@
       tbody.innerHTML = '';
 
       if (!orders.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">কোনো অর্ডার নেই।</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">কোনো অর্ডার নেই।</td></tr>';
         return;
       }
 
@@ -2313,6 +2577,7 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${ord.id}</strong></td>
+          <td><small>${ord.dateText || ''}</small></td>
           <td>${ord.customerName}</td>
           <td><a href="tel:${ord.phone}">${ord.phone}</a></td>
           <td>${displayItems}</td>
@@ -2332,46 +2597,77 @@
       });
     }
 
-    window.updateOrderStatus = function(idx, status) {
-      orders[idx].status = status;
+    window.updateOrderStatus = async function(idx, status) {
+      const target = orders[idx];
+      if (!target) return;
+      target.status = status;
       saveData(STORAGE_KEYS.orders, orders);
       updateDashboardOverview();
+
+      const scriptUrl = getActiveCloudUrl();
+      if (scriptUrl) {
+        try {
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateStatus', id: target.id, status })
+          });
+        } catch (err) {}
+      }
     };
 
-    window.deleteOrder = function(idx) {
+    window.deleteOrder = async function(idx) {
       if (!confirm('অর্ডারটি ডিলিট করবেন?')) return;
+      const target = orders[idx];
       orders.splice(idx, 1);
       saveData(STORAGE_KEYS.orders, orders);
       renderAdminOrders();
       updateDashboardOverview();
+
+      const scriptUrl = getActiveCloudUrl();
+      if (scriptUrl && target && target.id) {
+        try {
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteOrder', id: target.id })
+          });
+        } catch (err) {}
+      }
     };
 
     document.getElementById('settingsForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      settings.cloudScriptUrl = document.getElementById('setCloudScriptUrl').value.trim();
+      settings.tgBotToken = document.getElementById('setTgBotToken').value.trim();
+      settings.tgChatId = document.getElementById('setTgChatId').value.trim();
       settings.deliveryInside = Number(document.getElementById('setDeliveryInside').value);
       settings.deliveryOutside = Number(document.getElementById('setDeliveryOutside').value);
       const newPass = document.getElementById('setNewPass').value.trim();
       if (newPass) {
-        settings.ownerPassHash = await sha256Hex(newPass);
+        const newHash = await sha256Hex(newPass);
+        setActiveOwnerPassHash(newHash);
       }
       saveData(STORAGE_KEYS.settings, settings);
       document.getElementById('setNewPass').value = '';
+      refreshPassHashDisplay();
       renderCartAndSummary();
-      alert('নিরাপত্তা ও সেটিংস সেভ হয়েছে!');
+      syncCloudOrders(false);
+      alert('ক্লাউড সিঙ্ক ও সেটিংস সেভ হয়েছে!');
     });
 
     window.resetDemoData = function() {
-      if (!confirm('ডিফল্ট অবস্থায় ফিরিয়ে আনবেন?')) return;
+      if (!confirm('শুধু পণ্য, অর্ডার ও রিভিউ ডিফল্ট অবস্থায় ফিরিয়ে আনবেন? (আপনার পাসওয়ার্ড অক্ষুণ্ণ থাকবে)')) return;
       products = [...DEFAULT_PRODUCTS];
       orders = [];
       cart = [];
       reviews = [...DEFAULT_REVIEWS];
-      settings = { ...DEFAULT_SETTINGS };
       saveData(STORAGE_KEYS.products, products);
       saveData(STORAGE_KEYS.orders, orders);
       saveData(STORAGE_KEYS.cart, cart);
       saveData(STORAGE_KEYS.reviews, reviews);
-      saveData(STORAGE_KEYS.settings, settings);
       populateReviewProductSelects();
       renderHero();
       renderProducts();
